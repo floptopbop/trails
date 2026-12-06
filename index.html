@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>TRAILS</title>
+<style>
+:root{
+  --ink:#0B0E14; --ink2:#12161F; --ink3:#1A202C; --rule:#252C3A;
+  --bone:#D8D2C4; --dim:#7C8291; --amber:#E8A33D; --teal:#4C7A78; --rust:#C4553D;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --deckH:0px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--ink);
+  color:var(--bone);font:11px/1.4 var(--mono);-webkit-text-size-adjust:100%}
+#view{position:fixed;top:0;left:0;right:0;bottom:0;display:block;touch-action:none}
+
+/* HUD sliver */
+#hud{position:fixed;top:env(safe-area-inset-top,0);left:0;right:0;padding:4px 10px;
+  font-size:10px;letter-spacing:.06em;color:var(--dim);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;pointer-events:none;background:linear-gradient(rgba(11,14,20,.75),rgba(11,14,20,0))}
+#hud b{color:var(--bone);font-weight:600}
+#hud .k{color:var(--amber)}
+
+/* scene layer: tiny button row sitting above the deck */
+#scene{position:fixed;left:0;right:0;bottom:calc(var(--deckH) + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:6px;padding:5px 8px 5px 34px;z-index:5}
+.sb{background:rgba(18,22,31,.88);color:var(--bone);border:1px solid var(--rule);border-radius:4px;
+  font:600 10px var(--mono);letter-spacing:.08em;padding:5px 8px;min-width:30px}
+.sb.on{border-color:var(--amber);color:var(--amber)}
+#scrub{flex:1;min-width:40px}
+#tcode{font-size:10px;color:var(--dim);min-width:74px;text-align:right}
+
+/* left pull-tab */
+#tab{position:fixed;left:0;bottom:calc(var(--deckH) + env(safe-area-inset-bottom,0px) + 5px);z-index:6;
+  width:26px;height:28px;border:1px solid var(--rule);border-left:none;border-radius:0 5px 5px 0;
+  background:rgba(18,22,31,.92);color:var(--amber);font:700 12px var(--mono);padding:0}
+
+/* deck */
+#deck{position:fixed;left:0;right:0;bottom:0;z-index:4;background:rgba(14,17,24,.96);
+  border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px);
+  max-height:34vh;display:flex;flex-direction:column}
+#deck.closed{display:none}
+#tabs{display:flex;border-bottom:1px solid var(--rule);flex:none}
+#tabs button{flex:1;background:none;border:none;color:var(--dim);font:600 10px var(--mono);
+  letter-spacing:.14em;padding:7px 0}
+#tabs button.on{color:var(--amber);box-shadow:inset 0 -2px 0 var(--amber)}
+#body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 10px 8px;flex:1}
+.pane{display:none}.pane.on{display:block}
+.row{display:flex;align-items:center;gap:8px;min-height:26px}
+.row label{flex:none;width:76px;color:var(--dim);font-size:10px;letter-spacing:.08em}
+.row input[type=range]{flex:1}
+.row .val{width:44px;text-align:right;color:var(--bone);font-size:10px}
+.row select{flex:1;background:var(--ink3);color:var(--bone);border:1px solid var(--rule);
+  border-radius:3px;font:10px var(--mono);padding:3px 4px;max-width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.btn{background:var(--ink3);color:var(--bone);border:1px solid var(--rule);border-radius:3px;
+  font:600 10px var(--mono);letter-spacing:.08em;padding:5px 8px}
+.btn.on{border-color:var(--teal);color:#9cc4c1}
+.note{color:var(--dim);font-size:10px;margin:4px 0;line-height:1.45}
+.note b{color:var(--bone)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+  background:var(--bone);margin-top:-5px;border:none}
+.list{margin:2px 0 6px;padding:0;list-style:none}
+.list li{display:flex;gap:6px;padding:2px 0;border-bottom:1px dotted var(--rule);font-size:10px}
+.list li span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li span:last-child{color:var(--amber)}
+h4{margin:8px 0 2px;font-size:9px;letter-spacing:.2em;color:var(--teal);font-weight:600}
+input[type=file]{display:none}
+
+/* snapshot overlay */
+#snap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(5,7,10,.94);
+  display:none;align-items:center;justify-content:center;flex-direction:column}
+#snap img{max-width:94vw;max-height:84vh;-webkit-user-select:auto;user-select:auto;
+  -webkit-touch-callout:default;border:1px solid var(--rule)}
+#snap div{color:var(--dim);font-size:10px;margin-top:8px;letter-spacing:.1em}
+#err{position:fixed;top:24px;left:8px;right:8px;z-index:30;color:var(--rust);font-size:10px;
+  white-space:pre-wrap;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">TRAILS <span class="k">軌跡</span> · loading…</div>
+
+<div id="scene">
+  <button class="sb" id="bPlay" title="Play / pause">▶</button>
+  <button class="sb" id="bRestart" title="Back to start">⟲</button>
+  <input type="range" id="scrub" min="0" max="1000" value="1000">
+  <span id="tcode">--:--</span>
+  <button class="sb" id="bView" title="Top / 3D view">TOP</button>
+  <button class="sb" id="bSnap" title="Snapshot">SNAP</button>
+</div>
+
+<button id="tab" title="Settings">≡</button>
+
+<div id="deck">
+  <div id="tabs">
+    <button data-p="data" class="on">DATA</button>
+    <button data-p="terrain">TERRAIN</button>
+    <button data-p="play">PLAY</button>
+    <button data-p="stats">STATS</button>
+  </div>
+  <div id="body">
+    <div class="pane on" id="p-data">
+      <div class="note" id="srcNote">—</div>
+      <div class="row"><label>TOOL</label><select id="fTool"></select></div>
+      <div class="row"><label>RANGE</label><select id="fRange">
+        <option value="1">LAST 24 H</option><option value="7">LAST 7 DAYS</option>
+        <option value="30">LAST 30 DAYS</option><option value="0" selected>ALL TIME</option></select></div>
+      <div class="row"><label>SESSION</label><select id="fSess"></select></div>
+      <div class="row"><label>DEVICES</label><select id="fDev">
+        <option value="all">ALL</option><option value="touch">TOUCH ONLY</option><option value="mouse">MOUSE ONLY</option></select></div>
+      <div class="btns">
+        <button class="btn" id="bReload">RELOAD LIVE</button>
+        <button class="btn" id="bFile">LOAD FILE</button>
+        <button class="btn" id="bDemo">DEMO DATA</button>
+        <button class="btn" id="bUnder">UNDERLAY IMAGE</button>
+        <button class="btn" id="bUnderX">CLEAR UNDERLAY</button>
+      </div>
+      <input type="file" id="file" accept=".jsonl,.json,.txt,application/json,text/plain" multiple>
+      <input type="file" id="ufile" accept="image/*">
+      <div class="note">Underlay: load a screenshot of the tool so hot spots line up with its buttons and sliders.</div>
+    </div>
+
+    <div class="pane" id="p-terrain">
+      <div class="row"><label>RENDER</label><select id="cRender">
+        <option value="solid" selected>SOLID</option><option value="wire">WIRE</option><option value="points">POINTS</option></select></div>
+      <div class="row"><label>GRID</label><input type="range" id="cGrid" min="24" max="160" step="4" value="88"><span class="val" id="vGrid"></span></div>
+      <div class="row"><label>BLUR</label><input type="range" id="cBlur" min="0" max="8" step="0.5" value="2"><span class="val" id="vBlur"></span></div>
+      <div class="row"><label>HEIGHT</label><input type="range" id="cHeight" min="0" max="8" step="0.1" value="2.6"><span class="val" id="vHeight"></span></div>
+      <div class="row"><label>CURVE</label><select id="cCurve">
+        <option value="lin">LINEAR</option><option value="sqrt" selected>SQRT</option><option value="log">LOG</option></select></div>
+      <div class="row"><label>DRAG WT</label><input type="range" id="cMove" min="0" max="1" step="0.05" value="0.25"><span class="val" id="vMove"></span></div>
+      <div class="row"><label>CTRL WT</label><input type="range" id="cCtrl" min="0" max="4" step="0.1" value="1.5"><span class="val" id="vCtrl"></span></div>
+      <div class="row"><label>UNDERLAY</label><input type="range" id="cUnder" min="0" max="1" step="0.05" value="0.7"><span class="val" id="vUnder"></span></div>
+      <div class="row"><label>CAMERA</label><select id="cCam">
+        <option value="orbit" selected>ORBIT</option><option value="track">TRACKBALL</option></select></div>
+      <div class="row"><label>FRAME</label><select id="cFrame">
+        <option value="1" selected>SCREEN OUTLINE ON</option><option value="0">OFF</option></select></div>
+    </div>
+
+    <div class="pane" id="p-play">
+      <div class="row"><label>MODE</label><select id="cMode">
+        <option value="stack" selected>STACKED (all start together)</option>
+        <option value="cal">CALENDAR (real order)</option></select></div>
+      <div class="row"><label>SPEED</label><input type="range" id="cSpeed" min="0" max="100" step="1" value="45"><span class="val" id="vSpeed"></span></div>
+      <div class="row"><label>GAP CAP</label><input type="range" id="cGap" min="0.5" max="60" step="0.5" value="4"><span class="val" id="vGap"></span></div>
+      <div class="row"><label>TRAIL</label><input type="range" id="cTrail" min="0" max="4" step="0.1" value="1.2"><span class="val" id="vTrail"></span></div>
+      <div class="row"><label>GHOSTS</label><select id="cGhost">
+        <option value="1" selected>ON</option><option value="0">OFF</option></select></div>
+      <div class="row"><label>LOOP</label><select id="cLoop">
+        <option value="0" selected>OFF</option><option value="1">ON</option></select></div>
+      <div class="note"><b>STACKED</b> lines every visit up at its own start, so you see what people do in their first seconds. <b>CALENDAR</b> plays visits in real order; GAP CAP squeezes idle stretches (seconds).</div>
+    </div>
+
+    <div class="pane" id="p-stats"><div id="stats" class="note">—</div></div>
+  </div>
+</div>
+
+<div id="snap"><img id="snapImg" alt="snapshot"><div>LONG-PRESS TO SAVE · TAP TO CLOSE</div></div>
+<div id="err"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const BUILD = "TRAILS·1";
+const $ = id => document.getElementById(id);
+window.addEventListener("error", e => { $("err").textContent = "ERR: " + (e.message || e) + " @" + (e.lineno || ""); });
+
+/* ───────────── state ───────────── */
+const S = {
+  sessions: [],          // all loaded sessions
+  view: [],              // filtered sessions
+  src: "none",
+  tl: [],                // timeline events {T,x,y,w,k,si}
+  perSess: [],           // per filtered session: events with T
+  dur: 1, head: 1, playing: false, lastFrame: 0,
+  cols: 88, rows: 190, aspect: 0.46,
+  raw: null, heat: null, full: null, fullMax: 1, accIdx: 0,
+  under: null, underPix: null,
+  dirty: true, geomDirty: true, topView: false,
+};
+const WORLD_H = 10;
+
+/* ───────────── three setup ───────────── */
+if (!window.THREE) { $("err").textContent = "three.js didn't load (offline?). Reload with a connection."; throw new Error("no THREE"); }
+const canvas = $("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setClearColor(0x0B0E14, 1);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0B0E14, 26, 60);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 200);
+const amb = new THREE.AmbientLight(0xffffff, 0.55); scene.add(amb);
+const sun = new THREE.DirectionalLight(0xfff2dc, 0.75); sun.position.set(-6, 14, 8); scene.add(sun);
+const rim = new THREE.DirectionalLight(0x6f98a8, 0.35); rim.position.set(8, 6, -10); scene.add(rim);
+
+let geom = null, mesh = null, pts = null, frame = null;
+const matSolid = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const matWire  = new THREE.MeshBasicMaterial({ vertexColors: true, wireframe: true });
+const matPts   = new THREE.PointsMaterial({ vertexColors: true, size: 0.07, sizeAttenuation: true });
+
+// ghost heads + trails
+function dotTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.35, "rgba(255,255,255,.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+const MAXG = 256, MAXSEG = 6000;
+const gHeadGeo = new THREE.BufferGeometry();
+gHeadGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAXG * 3), 3));
+gHeadGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(MAXG * 3), 3));
+const gHeads = new THREE.Points(gHeadGeo, new THREE.PointsMaterial({ size: 0.55, map: dotTexture(), vertexColors: true,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+gHeads.frustumCulled = false; scene.add(gHeads);
+const gTrailGeo = new THREE.BufferGeometry();
+gTrailGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(MAXSEG * 6), 3));
+gTrailGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(MAXSEG * 6), 3));
+const gTrails = new THREE.LineSegments(gTrailGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .85, depthWrite: false }));
+gTrails.frustumCulled = false; scene.add(gTrails);
+
+/* ───────────── camera (orbit / trackball, no inertia) ───────────── */
+const cam = { target: new THREE.Vector3(0, 0, 0), theta: 0.0, phi: 0.95, r: 15, mode: "orbit" };
+function placeCamera() {
+  if (cam.mode === "orbit") {
+    cam.phi = Math.max(0.02, Math.min(Math.PI / 2 - 0.02, cam.phi));
+    const sp = Math.sin(cam.phi);
+    camera.position.set(cam.target.x + cam.r * sp * Math.sin(cam.theta),
+                        cam.target.y + cam.r * Math.cos(cam.phi),
+                        cam.target.z + cam.r * sp * Math.cos(cam.theta));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(cam.target);
+  } else {
+    const off = camera.position.clone().sub(cam.target).setLength(cam.r);
+    camera.position.copy(cam.target).add(off);
+    camera.lookAt(cam.target);
+  }
+  S.dirty = true;
+}
+function resetCamera(top) {
+  cam.target.set(0, 0, 0);
+  const half = Math.tan(camera.fov * Math.PI / 360);        // fit the screen-shaped terrain in view
+  const fit = Math.max(WORLD_H / 2, worldW() / 2 / camera.aspect) / half;
+  cam.r = fit * (top ? 1.18 : 1.3) + 1.5;
+  cam.theta = 0; cam.phi = top ? 0.02 : 0.95;
+  if (cam.mode === "track") {
+    const sp = Math.sin(cam.phi);
+    camera.position.set(0, cam.r * Math.cos(cam.phi), cam.r * sp);
+    camera.up.set(0, 1, 0);
+    if (top) camera.up.set(0, 0, -1);
+  }
+  placeCamera();
+}
+function trackRotate(dx, dy) {
+  const off = camera.position.clone().sub(cam.target);
+  const right = new THREE.Vector3().crossVectors(camera.up, off).normalize();
+  const upv = camera.up.clone().normalize();
+  const q = new THREE.Quaternion().setFromAxisAngle(upv, -dx * 0.008)
+    .multiply(new THREE.Quaternion().setFromAxisAngle(right, -dy * 0.008));
+  off.applyQuaternion(q); camera.up.applyQuaternion(q);
+  camera.position.copy(cam.target).add(off);
+  camera.lookAt(cam.target); S.dirty = true;
+}
+function pan(dx, dy) {
+  const s = cam.r * 0.0016;
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+  const d = right.multiplyScalar(-dx * s).add(up.multiplyScalar(dy * s));
+  cam.target.add(d);
+  if (cam.mode === "track") camera.position.add(d);
+  placeCamera();
+}
+const ptrs = new Map(); let pinch0 = 0, mid0 = null;
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); mid0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } });
+canvas.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1) {
+    if (cam.mode === "orbit") { cam.theta -= dx * 0.008; cam.phi -= dy * 0.008; placeCamera(); }
+    else trackRotate(dx, dy);
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (pinch0 > 0 && d > 0) { cam.r = Math.max(2, Math.min(80, cam.r * pinch0 / d)); }
+    pan(m.x - mid0.x, m.y - mid0.y);
+    pinch0 = d; mid0 = m;
+  }
+});
+function ptrEnd(e) { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (ptrs.size === 1) { const [a] = [...ptrs.values()]; mid0 = { x: a.x, y: a.y }; } }
+canvas.addEventListener("pointerup", ptrEnd); canvas.addEventListener("pointercancel", ptrEnd);
+canvas.addEventListener("wheel", e => { e.preventDefault(); cam.r = Math.max(2, Math.min(80, cam.r * Math.exp(e.deltaY * 0.001))); placeCamera(); }, { passive: false });
+
+/* ───────────── data ───────────── */
+function liveBase() {
+  const host = location.hostname || "";
+  if (!/\.github\.io$/i.test(host)) return null;
+  const owner = host.split(".")[0];
+  const seg = (location.pathname.split("/").filter(Boolean)[0]) || "";
+  const repo = seg && !/\.html?$/i.test(seg) ? seg : host;
+  return { raw: `https://raw.githubusercontent.com/${owner}/${repo}/main/data/`, rel: "data/" };
+}
+async function fetchText(url) {
+  const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status + " " + url);
+  return r.text();
+}
+async function loadLive() {
+  const lb = liveBase();
+  const bases = lb ? [lb.raw, lb.rel] : ["data/"];
+  for (const base of bases) {
+    try {
+      const idx = JSON.parse(await fetchText(base + "index.json"));
+      const names = Object.keys(idx.files || {}).sort();
+      if (!names.length) { setSource("live · no visits collected yet", []); return true; }
+      let text = "";
+      for (const n of names) text += (await fetchText(base + n)) + "\n";
+      setSource(`live · ${names.length} file${names.length > 1 ? "s" : ""}`, parseBatches(text));
+      return true;
+    } catch (e) { /* try next base */ }
+  }
+  return false;
+}
+function parseBatches(text) {
+  let batches = [];
+  const t = text.trim();
+  if (t.startsWith("[")) { try { batches = JSON.parse(t); } catch (e) {} }
+  else for (const line of t.split(/\r?\n/)) { if (!line.trim()) continue; try { batches.push(JSON.parse(line)); } catch (e) {} }
+  const map = new Map();
+  for (const b of batches) {
+    if (!b || !b.s || !Array.isArray(b.e)) continue;
+    let s = map.get(b.s);
+    if (!s) { s = { sid: b.s, p: b.p || "/", w: b.w || 390, h: b.h || 844, t0: b.t0 || 0, m: b.m ? 1 : 0, ev: [], qs: new Set() }; map.set(b.s, s); }
+    if (s.qs.has(b.q)) continue; s.qs.add(b.q);
+    for (const e of b.e) if (Array.isArray(e) && e.length >= 4) s.ev.push({ t: +e[0], k: e[1], x: e[2] / 1000, y: e[3] / 1000, l: e[4] || "", v: e[5] || "" });
+  }
+  const out = [...map.values()];
+  out.forEach(s => { s.ev.sort((a, b) => a.t - b.t); s.dur = s.ev.length ? s.ev[s.ev.length - 1].t : 0; delete s.qs; });
+  return out.filter(s => s.ev.length);
+}
+function setSource(label, sessions) {
+  S.src = label; S.sessions = sessions;
+  buildToolList(); applyFilters();
+}
+
+/* demo: three made-up tools with UI zones that look like NC's layouts */
+function demoData() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const tools = [
+    { p: "/-sumiarm-/", canvas: [.5, .38, .3, .22], ui: [[.18, .80, "RELIEF"], [.18, .86, "INK"], [.18, .92, "BLEED"]], top: [[.12, .06, "SNAP"], [.3, .06, "CLEAR"]] },
+    { p: "/Zenn/", canvas: [.5, .45, .35, .3], ui: [[.5, .9, "RAKE"], [.75, .9, "STONE"]], top: [[.88, .05, "SNAP"]] },
+    { p: "/soundstuff/", canvas: [.5, .3, .25, .12], ui: [[.3, .74, "PITCH"], [.3, .8, "SPEED"], [.3, .86, "MIX"], [.3, .92, "GAIN"]], top: [[.1, .06, "PLAY"], [.25, .06, "SAVE"]] },
+  ];
+  const batches = [], now = Date.now();
+  for (let n = 0; n < 46; n++) {
+    const T = tools[(rnd() * tools.length * 1.3 | 0) % tools.length];
+    const sid = Math.random().toString(36).slice(2, 10), t0 = now - rnd() * 9 * 864e5;
+    const ev = []; let t = 300 + rnd() * 900;
+    ev.push([0, "o", 0, 0]);
+    const acts = 8 + (rnd() * 30 | 0);
+    for (let a = 0; a < acts; a++) {
+      const r = rnd();
+      if (r < .5) {                    // drag on canvas
+        let x = T.canvas[0] + (rnd() - .5) * T.canvas[2] * 2, y = T.canvas[1] + (rnd() - .5) * T.canvas[3] * 2;
+        const ang = rnd() * 6.28; let vx = Math.cos(ang) * .012, vy = Math.sin(ang) * .012;
+        ev.push([t | 0, "d", x * 1000 | 0, y * 1000 | 0]);
+        const steps = 6 + (rnd() * 30 | 0);
+        for (let i = 0; i < steps; i++) { t += 60; vx += (rnd() - .5) * .006; vy += (rnd() - .5) * .006; x = Math.min(.98, Math.max(.02, x + vx)); y = Math.min(.98, Math.max(.02, y + vy)); ev.push([t | 0, "m", x * 1000 | 0, y * 1000 | 0]); }
+        ev.push([t | 0, "u", x * 1000 | 0, y * 1000 | 0]);
+      } else if (r < .85) {            // slider
+        const u = T.ui[rnd() * T.ui.length | 0];
+        let x = .45 + (rnd() - .5) * .5, y = u[1] + (rnd() - .5) * .01;
+        ev.push([t | 0, "d", x * 1000 | 0, y * 1000 | 0]);
+        for (let i = 0; i < 5; i++) { t += 60; x += (rnd() - .5) * .08; ev.push([t | 0, "m", x * 1000 | 0, y * 1000 | 0]); }
+        ev.push([t | 0, "u", x * 1000 | 0, y * 1000 | 0]);
+        ev.push([t | 0, "c", 450, y * 1000 | 0, u[2], String(rnd() * 100 | 0)]);
+      } else {                          // top button
+        const b = T.top[rnd() * T.top.length | 0];
+        ev.push([t | 0, "d", b[0] * 1000 | 0, b[1] * 1000 | 0]); t += 90;
+        ev.push([t | 0, "u", b[0] * 1000 | 0, b[1] * 1000 | 0]);
+        ev.push([t | 0, "b", b[0] * 1000 | 0, b[1] * 1000 | 0, b[2]]);
+      }
+      t += 400 + rnd() * 2600;
+    }
+    batches.push({ v: 1, s: sid, p: T.p, w: 414, h: 896, t0, q: 0, m: rnd() < .85 ? 1 : 0, e: ev });
+  }
+  return batches.map(b => JSON.stringify(b)).join("\n");
+}
+
+/* ───────────── filters ───────────── */
+function toolName(p) { const s = p.split("/").filter(Boolean); return s.length ? s.join("/") : "home"; }
+function buildToolList() {
+  const counts = {};
+  S.sessions.forEach(s => counts[s.p] = (counts[s.p] || 0) + 1);
+  const sel = $("fTool"), cur = sel.value;
+  sel.innerHTML = `<option value="*">ALL TOOLS (${S.sessions.length})</option>` +
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<option value="${p.replace(/"/g, "")}">${toolName(p)} (${n})</option>`).join("");
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+function fmtDate(ms) { const d = new Date(ms); return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toTimeString().slice(0, 5); }
+function fmtDur(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function applyFilters(keepSession) {
+  const tool = $("fTool").value || "*", days = +$("fRange").value, dev = $("fDev").value;
+  const cut = days ? Date.now() - days * 864e5 : 0;
+  let v = S.sessions.filter(s => (tool === "*" || s.p === tool) && s.t0 >= cut &&
+    (dev === "all" || (dev === "touch" ? s.m : !s.m)));
+  // session list
+  const ss = $("fSess"), cur = ss.value;
+  ss.innerHTML = `<option value="*">ALL VISITS (${v.length})</option>` +
+    v.slice().sort((a, b) => b.t0 - a.t0).slice(0, 300).map(s => `<option value="${s.sid}">${toolName(s.p)} · ${fmtDate(s.t0)} · ${fmtDur(s.dur)}</option>`).join("");
+  if (keepSession && [...ss.options].some(o => o.value === cur)) ss.value = cur;
+  if (ss.value !== "*") v = v.filter(s => s.sid === ss.value);
+  S.view = v;
+  // grid aspect = median screen shape of the visits shown
+  const asp = v.map(s => s.w / s.h).sort((a, b) => a - b);
+  S.aspect = asp.length ? Math.max(.3, Math.min(2.4, asp[asp.length >> 1])) : 0.46;
+  buildTimeline(); rebuildAll();
+  $("srcNote").innerHTML = `Source: <b>${S.src}</b> · ${S.sessions.length} visits loaded, <b>${v.length}</b> shown.`;
+  renderStats();
+}
+
+/* ───────────── timeline ───────────── */
+function weightOf(k) {
+  if (k === "d") return 1;
+  if (k === "m") return +$("cMove").value;
+  if (k === "c" || k === "b") return +$("cCtrl").value;
+  return 0;
+}
+function buildTimeline() {
+  const mode = $("cMode").value, gap = +$("cGap").value * 1000;
+  S.perSess = [];
+  const all = [];
+  S.view.forEach((s, si) => s.ev.forEach(e => all.push({ e, si, a: s.t0 + e.t })));
+  if (mode === "stack") all.forEach(o => o.T = o.e.t);
+  else {
+    all.sort((a, b) => a.a - b.a);
+    let T = 0, prev = all.length ? all[0].a : 0;
+    all.forEach(o => { T += Math.min(gap, Math.max(0, o.a - prev)); prev = o.a; o.T = T; });
+  }
+  all.sort((a, b) => a.T - b.T);
+  S.tl = all.map(o => ({ T: o.T, x: o.e.x, y: o.e.y, k: o.e.k, si: o.si, a: o.a }));
+  S.perSess = S.view.map(() => []);
+  S.tl.forEach(ev => S.perSess[ev.si].push(ev));
+  S.dur = Math.max(1, S.tl.length ? S.tl[S.tl.length - 1].T : 1);
+  S.head = S.dur; S.playing = false; syncPlay();
+}
+
+/* ───────────── heat grid ───────────── */
+function gridSize() {
+  S.cols = +$("cGrid").value;
+  S.rows = Math.max(8, Math.round(S.cols / S.aspect));
+}
+function splat(g, x, y, w) {
+  const c = S.cols, r = S.rows;
+  const fx = Math.min(.9999, Math.max(0, x)) * (c - 1), fy = Math.min(.9999, Math.max(0, y)) * (r - 1);
+  const i = fx | 0, j = fy | 0, ax = fx - i, ay = fy - j;
+  g[j * c + i] += w * (1 - ax) * (1 - ay); g[j * c + i + 1] += w * ax * (1 - ay);
+  g[(j + 1) * c + i] += w * (1 - ax) * ay; g[(j + 1) * c + i + 1] += w * ax * ay;
+}
+function blur(src) {
+  const c = S.cols, r = S.rows, sig = +$("cBlur").value * S.cols / 88;
+  if (sig < 0.25) return src.slice();
+  const rad = Math.ceil(sig * 2.5), k = [];
+  let ks = 0; for (let i = -rad; i <= rad; i++) { const v = Math.exp(-(i * i) / (2 * sig * sig)); k.push(v); ks += v; }
+  for (let i = 0; i < k.length; i++) k[i] /= ks;
+  const tmp = new Float32Array(c * r), out = new Float32Array(c * r);
+  for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
+    let s = 0; for (let q = -rad; q <= rad; q++) { const ii = Math.min(c - 1, Math.max(0, i + q)); s += src[j * c + ii] * k[q + rad]; }
+    tmp[j * c + i] = s;
+  }
+  for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
+    let s = 0; for (let q = -rad; q <= rad; q++) { const jj = Math.min(r - 1, Math.max(0, j + q)); s += tmp[jj * c + i] * k[q + rad]; }
+    out[j * c + i] = s;
+  }
+  return out;
+}
+function rebuildAll() {
+  gridSize();
+  const full = new Float32Array(S.cols * S.rows);
+  for (const ev of S.tl) { const w = weightOf(ev.k); if (w > 0) splat(full, ev.x, ev.y, w); }
+  S.full = blur(full);
+  S.fullMax = 1e-6; for (const v of S.full) if (v > S.fullMax) S.fullMax = v;
+  S.raw = new Float32Array(S.cols * S.rows); S.accIdx = 0; S.lastAccT = 0;
+  buildGeometry(); prepUnderlay();
+  accumulateTo(S.head, true);
+}
+function accumulateTo(T, force) {
+  if (T < S.lastAccT) { S.raw.fill(0); S.accIdx = 0; }
+  while (S.accIdx < S.tl.length && S.tl[S.accIdx].T <= T) {
+    const ev = S.tl[S.accIdx++], w = weightOf(ev.k);
+    if (w > 0) splat(S.raw, ev.x, ev.y, w);
+  }
+  S.lastAccT = T;
+  const now = performance.now();
+  if (force || !S.lastHeat || now - S.lastHeat > 110) { S.heat = S.accIdx >= S.tl.length ? S.full : blur(S.raw); S.lastHeat = now; updateHeights(); }
+}
+
+/* colour ramp: deep ink → teal → bone → amber → rust */
+const RAMP = [[0, [0.10, 0.13, 0.19]], [0.18, [0.20, 0.33, 0.35]], [0.42, [0.30, 0.48, 0.47]], [0.66, [0.85, 0.82, 0.77]], [0.84, [0.91, 0.64, 0.24]], [1, [0.77, 0.33, 0.24]]];
+function ramp(t, out, o) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < RAMP.length; i++) if (t <= RAMP[i][0]) {
+    const [t0, a] = RAMP[i - 1], [t1, b] = RAMP[i], f = (t - t0) / (t1 - t0);
+    out[o] = a[0] + (b[0] - a[0]) * f; out[o + 1] = a[1] + (b[1] - a[1]) * f; out[o + 2] = a[2] + (b[2] - a[2]) * f; return;
+  }
+}
+function curve(v) {
+  const c = $("cCurve").value;
+  if (c === "sqrt") return Math.sqrt(v);
+  if (c === "log") return Math.log(1 + 40 * v) / Math.log(41);
+  return v;
+}
+function worldW() { return WORLD_H * S.aspect; }
+function buildGeometry() {
+  const c = S.cols, r = S.rows, W = worldW(), H = WORLD_H;
+  if (geom) geom.dispose();
+  geom = new THREE.BufferGeometry();
+  const pos = new Float32Array(c * r * 3), col = new Float32Array(c * r * 3);
+  for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) {
+    const o = (j * c + i) * 3;
+    pos[o] = (i / (c - 1) - .5) * W; pos[o + 1] = 0; pos[o + 2] = (j / (r - 1) - .5) * H;
+  }
+  const idx = [];
+  for (let j = 0; j < r - 1; j++) for (let i = 0; i < c - 1; i++) {
+    const a = j * c + i, b = a + 1, d = a + c, e = d + 1;
+    idx.push(a, d, b, b, d, e);
+  }
+  geom.setIndex(idx);
+  geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geom.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  if (mesh) scene.remove(mesh); if (pts) scene.remove(pts);
+  mesh = new THREE.Mesh(geom, matSolid); pts = new THREE.Points(geom, matPts);
+  scene.add(mesh); scene.add(pts);
+  setRender();
+  // screen outline + "top of screen" notch
+  if (frame) { scene.remove(frame); frame.geometry.dispose(); }
+  const fw = W / 2 + .06, fh = H / 2 + .06;
+  const fg = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-fw, 0, -fh), new THREE.Vector3(fw, 0, -fh), new THREE.Vector3(fw, 0, -fh), new THREE.Vector3(fw, 0, fh),
+    new THREE.Vector3(fw, 0, fh), new THREE.Vector3(-fw, 0, fh), new THREE.Vector3(-fw, 0, fh), new THREE.Vector3(-fw, 0, -fh),
+    new THREE.Vector3(-W * .12, 0, -fh - .25), new THREE.Vector3(W * .12, 0, -fh - .25)]);
+  frame = new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: 0x7C8291 }));
+  frame.visible = $("cFrame").value === "1";
+  scene.add(frame);
+  S.dirty = true;
+}
+function setRender() {
+  const m = $("cRender").value;
+  if (!mesh) return;
+  mesh.visible = m !== "points"; pts.visible = m === "points";
+  mesh.material = m === "wire" ? matWire : matSolid;
+  S.dirty = true;
+}
+function heightAt(x, y) {   // x,y 0..1 → world height (bilinear)
+  if (!S.heat) return 0;
+  const c = S.cols, r = S.rows, fx = Math.min(.9999, Math.max(0, x)) * (c - 1), fy = Math.min(.9999, Math.max(0, y)) * (r - 1);
+  const i = fx | 0, j = fy | 0, ax = fx - i, ay = fy - j, h = S.heat;
+  const v = h[j * c + i] * (1 - ax) * (1 - ay) + h[j * c + i + 1] * ax * (1 - ay) + h[(j + 1) * c + i] * (1 - ax) * ay + h[(j + 1) * c + i + 1] * ax * ay;
+  return curve(Math.min(1, v / S.fullMax)) * +$("cHeight").value;
+}
+function updateHeights() {
+  if (!geom || !S.heat) return;
+  const pos = geom.attributes.position.array, col = geom.attributes.color.array;
+  const H = +$("cHeight").value, mix = +$("cUnder").value, up = S.underPix, n = S.cols * S.rows;
+  for (let i = 0; i < n; i++) {
+    const v = curve(Math.min(1, S.heat[i] / S.fullMax));
+    pos[i * 3 + 1] = v * H;
+    ramp(v, col, i * 3);
+    if (up) {           // underlay: screenshot shows through where it's cold
+      const hot = Math.min(1, v * 2.2), k = hot + (1 - hot) * (1 - mix);
+      col[i * 3] = col[i * 3] * k + up[i * 3] * (1 - k);
+      col[i * 3 + 1] = col[i * 3 + 1] * k + up[i * 3 + 1] * (1 - k);
+      col[i * 3 + 2] = col[i * 3 + 2] * k + up[i * 3 + 2] * (1 - k);
+    }
+  }
+  geom.attributes.position.needsUpdate = true; geom.attributes.color.needsUpdate = true;
+  geom.computeVertexNormals(); geom.computeBoundingSphere();
+  S.dirty = true;
+}
+function prepUnderlay() {
+  S.underPix = null;
+  if (!S.under) return;
+  const c = document.createElement("canvas"); c.width = S.cols; c.height = S.rows;
+  const g = c.getContext("2d"); g.drawImage(S.under, 0, 0, S.cols, S.rows);
+  const d = g.getImageData(0, 0, S.cols, S.rows).data, out = new Float32Array(S.cols * S.rows * 3);
+  for (let i = 0; i < S.cols * S.rows; i++) { out[i * 3] = d[i * 4] / 255; out[i * 3 + 1] = d[i * 4 + 1] / 255; out[i * 3 + 2] = d[i * 4 + 2] / 255; }
+  S.underPix = out;
+}
+
+/* ───────────── ghosts ───────────── */
+function sessColor(si) {
+  const s = S.view[si]; let h = 0; for (const ch of s.sid) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return new THREE.Color().setHSL((h % 360) / 360, .45, .66);
+}
+function lastIdx(arr, T) { let lo = 0, hi = arr.length - 1, ans = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m].T <= T) { ans = m; lo = m + 1; } else hi = m - 1; } return ans; }
+function toWorld(x, y, lift, out) { out.x = (x - .5) * worldW(); out.z = (y - .5) * WORLD_H; out.y = heightAt(x, y) + lift; return out; }
+const tmpV = new THREE.Vector3();
+function updateGhosts() {
+  const on = $("cGhost").value === "1" && S.head < S.dur && (S.playing || S.head > 0);
+  const hp = gHeadGeo.attributes.position.array, hc = gHeadGeo.attributes.color.array;
+  const tp = gTrailGeo.attributes.position.array, tc = gTrailGeo.attributes.color.array;
+  let nh = 0, ns = 0;
+  if (on) {
+    const T = S.head, trailMs = +$("cTrail").value * 1000;
+    for (let si = 0; si < S.perSess.length && nh < MAXG; si++) {
+      const arr = S.perSess[si], li = lastIdx(arr, T);
+      if (li < 0) continue;
+      const e = arr[li], age = T - e.T;
+      const live = ((e.k === "d" || e.k === "m") && age < 700) || ((e.k === "c" || e.k === "b") && age < 500);
+      if (!live) continue;
+      const col = sessColor(si);
+      toWorld(e.x, e.y, .18, tmpV);
+      hp[nh * 3] = tmpV.x; hp[nh * 3 + 1] = tmpV.y; hp[nh * 3 + 2] = tmpV.z;
+      hc[nh * 3] = col.r; hc[nh * 3 + 1] = col.g; hc[nh * 3 + 2] = col.b; nh++;
+      // trail back through this stroke
+      let k = li;
+      while (k > 0 && ns < MAXSEG && trailMs > 0) {
+        const a = arr[k], b = arr[k - 1];
+        if (T - b.T > trailMs || a.k === "d" || !(b.k === "d" || b.k === "m")) break;
+        const fade = 1 - (T - b.T) / trailMs;
+        toWorld(a.x, a.y, .08, tmpV); tp[ns * 6] = tmpV.x; tp[ns * 6 + 1] = tmpV.y; tp[ns * 6 + 2] = tmpV.z;
+        toWorld(b.x, b.y, .08, tmpV); tp[ns * 6 + 3] = tmpV.x; tp[ns * 6 + 4] = tmpV.y; tp[ns * 6 + 5] = tmpV.z;
+        for (let q = 0; q < 2; q++) { tc[ns * 6 + q * 3] = col.r * fade; tc[ns * 6 + q * 3 + 1] = col.g * fade; tc[ns * 6 + q * 3 + 2] = col.b * fade; }
+        ns++; k--;
+      }
+    }
+  }
+  gHeadGeo.setDrawRange(0, nh); gTrailGeo.setDrawRange(0, ns * 2);
+  gHeadGeo.attributes.position.needsUpdate = gHeadGeo.attributes.color.needsUpdate = true;
+  gTrailGeo.attributes.position.needsUpdate = gTrailGeo.attributes.color.needsUpdate = true;
+}
+
+/* ───────────── playback ───────────── */
+function speed() { const v = +$("cSpeed").value; return Math.pow(10, (v - 30) / 35); }   // ~0.14x … 100x
+function syncPlay() {
+  $("bPlay").textContent = S.playing ? "❚❚" : "▶";
+  $("bPlay").classList.toggle("on", S.playing);
+  $("scrub").value = Math.round(S.head / S.dur * 1000);
+  hud();
+}
+function setHead(T) {
+  S.head = Math.max(0, Math.min(S.dur, T));
+  accumulateTo(S.head, !S.playing);
+  updateGhosts(); syncPlay(); S.dirty = true;
+}
+$("bPlay").onclick = () => {
+  if (!S.tl.length) return;
+  if (!S.playing && S.head >= S.dur) setHead(0);
+  S.playing = !S.playing; S.lastFrame = performance.now(); syncPlay();
+};
+$("bRestart").onclick = () => { setHead(0); };
+$("scrub").addEventListener("input", e => { S.playing = false; setHead(+e.target.value / 1000 * S.dur); });
+
+/* ───────────── HUD + stats ───────────── */
+function hud() {
+  const taps = S.tl.filter(e => e.k === "d").length;
+  let when = "";
+  if ($("cMode").value === "cal" && S.tl.length) { const li = lastIdx(S.tl, S.head); if (li >= 0) when = " · " + fmtDate(S.tl[li].a); }
+  $("tcode").textContent = fmtDur(S.head) + " / " + fmtDur(S.dur);
+  $("hud").innerHTML = `<span class="k">軌跡</span> <b>TRAILS</b> · ${S.view.length} visits · ${new Set(S.view.map(s => s.p)).size} tools · ${taps} taps${when} · <span style="opacity:.6">${BUILD}</span>`;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function renderStats() {
+  const v = S.view;
+  if (!v.length) { $("stats").innerHTML = "No visits in this filter."; return; }
+  const multi = new Set(v.map(s => s.p)).size > 1;
+  const ctl = {}, tools = {}; let taps = 0, durs = [], touch = 0;
+  v.forEach(s => {
+    tools[s.p] = tools[s.p] || { n: 0, taps: 0 }; tools[s.p].n++;
+    durs.push(s.dur); if (s.m) touch++;
+    s.ev.forEach(e => {
+      if (e.k === "d") { taps++; tools[s.p].taps++; }
+      if ((e.k === "c" || e.k === "b") && e.l) { const key = (e.k === "c" ? "⎯ " : "▢ ") + e.l + (multi ? "  · " + toolName(s.p) : ""); ctl[key] = (ctl[key] || 0) + 1; }
+    });
+  });
+  durs.sort((a, b) => a - b);
+  const li = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `<li><span>${esc(k)}</span><span>${n}</span></li>`).join("");
+  $("stats").innerHTML =
+    `<b>${v.length}</b> visits · <b>${taps}</b> taps · median visit <b>${fmtDur(durs[durs.length >> 1])}</b> · ${Math.round(touch / v.length * 100)}% touch<br>` +
+    `<h4>MOST USED CONTROLS</h4><ul class="list">${li(ctl) || "<li><span>none recorded</span><span></span></li>"}</ul>` +
+    `<h4>TOOLS</h4><ul class="list">${Object.entries(tools).sort((a, b) => b[1].n - a[1].n).map(([p, o]) => `<li><span>${esc(toolName(p))} · ${o.taps} taps</span><span>${o.n}</span></li>`).join("")}</ul>` +
+    `<div class="note">⎯ slider / toggle / select · ▢ button</div>`;
+}
+
+/* ───────────── UI wiring ───────────── */
+const deck = $("deck");
+function deckH() {
+  const px = deck.classList.contains("closed") ? 0 : deck.getBoundingClientRect().height;
+  const inner = px ? px - (parseFloat(getComputedStyle(deck).paddingBottom) || 0) : 0;
+  document.documentElement.style.setProperty("--deckH", inner + "px");
+  // keep the terrain centred in the part of the screen the deck doesn't cover
+  const w = window.innerWidth, h = window.innerHeight;
+  if (px) camera.setViewOffset(w, h, 0, Math.round(px / 2), w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); S.dirty = true;
+}
+$("tab").onclick = () => { deck.classList.toggle("closed"); $("tab").textContent = deck.classList.contains("closed") ? "›" : "≡"; deckH(); };
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+  deckH();
+});
+const VALS = { cGrid: v => v, cBlur: v => v, cHeight: v => (+v).toFixed(1), cMove: v => (+v).toFixed(2), cCtrl: v => (+v).toFixed(1),
+  cUnder: v => Math.round(v * 100) + "%", cSpeed: () => (speed() < 10 ? speed().toFixed(1) : Math.round(speed())) + "×", cGap: v => v + "s", cTrail: v => v + "s" };
+function showVals() { for (const id in VALS) { const el = $("v" + id.slice(1)); if (el) el.textContent = VALS[id]($(id).value); } }
+showVals();
+["cGrid", "cBlur", "cMove", "cCtrl", "cCurve"].forEach(id => $(id).addEventListener("change", () => { showVals(); rebuildAll(); }));
+["cGrid", "cBlur", "cMove", "cCtrl", "cHeight", "cUnder", "cSpeed", "cGap", "cTrail"].forEach(id => $(id).addEventListener("input", showVals));
+$("cHeight").addEventListener("input", () => { updateHeights(); updateGhosts(); });
+$("cUnder").addEventListener("input", updateHeights);
+$("cRender").onchange = setRender;
+$("cFrame").onchange = () => { if (frame) frame.visible = $("cFrame").value === "1"; S.dirty = true; };
+$("cCam").onchange = () => { cam.mode = $("cCam").value; resetCamera(S.topView); };
+$("cMode").onchange = () => { buildTimeline(); rebuildAll(); };
+$("cGap").addEventListener("change", () => { if ($("cMode").value === "cal") { buildTimeline(); rebuildAll(); } });
+$("cGhost").onchange = () => { updateGhosts(); S.dirty = true; };
+$("fTool").onchange = () => applyFilters(false);
+$("fRange").onchange = () => applyFilters(false);
+$("fDev").onchange = () => applyFilters(false);
+$("fSess").onchange = () => applyFilters(true);
+$("bView").onclick = () => { S.topView = !S.topView; $("bView").textContent = S.topView ? "3D" : "TOP"; resetCamera(S.topView); };
+$("bDemo").onclick = () => setSource("demo · made-up visits", parseBatches(demoData()));
+$("bReload").onclick = async () => { $("srcNote").textContent = "Loading live data…"; if (!(await loadLive())) $("srcNote").innerHTML = "No live data reachable here (open it from your GitHub Pages site). Try <b>DEMO DATA</b> or <b>LOAD FILE</b>."; };
+$("bFile").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  let text = ""; for (const f of e.target.files) text += (await f.text()) + "\n";
+  setSource("file · " + [...e.target.files].map(f => f.name).join(", "), parseBatches(text)); e.target.value = "";
+};
+$("bUnder").onclick = () => $("ufile").click();
+$("ufile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => { S.under = img; prepUnderlay(); updateHeights(); }; img.src = URL.createObjectURL(f); e.target.value = "";
+};
+$("bUnderX").onclick = () => { S.under = null; S.underPix = null; updateHeights(); };
+$("bSnap").onclick = () => {
+  renderer.render(scene, camera);
+  $("snapImg").src = canvas.toDataURL("image/png");
+  $("snap").style.display = "flex";
+};
+$("snap").onclick = () => { $("snap").style.display = "none"; };
+
+/* ───────────── resize + loop ───────────── */
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  deckH(); S.dirty = true;
+}
+window.addEventListener("resize", resize);
+if (window.ResizeObserver) new ResizeObserver(deckH).observe(deck);
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (S.playing) {
+    const dt = Math.min(100, now - S.lastFrame); S.lastFrame = now;
+    let T = S.head + dt * speed();
+    if (T >= S.dur) { if ($("cLoop").value === "1") { T = 0; } else { T = S.dur; S.playing = false; } }
+    S.head = T; accumulateTo(T, !S.playing); updateGhosts(); syncPlay(); S.dirty = true;
+  }
+  if (S.dirty) { renderer.render(scene, camera); S.dirty = false; }
+}
+
+/* ───────────── boot ───────────── */
+resize(); resetCamera(false);
+setSource("—", []);
+requestAnimationFrame(loop);
+(async () => {
+  if (await loadLive()) { if (!S.sessions.length) $("srcNote").innerHTML += " Nothing collected yet. <b>DEMO DATA</b> shows what it will look like."; }
+  else setSource("demo · made-up visits (no live data reachable here)", parseBatches(demoData()));
+})();
+</script>
+</body>
+</html>
