@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TRAILS · BUILD 5</title>
+<title>TRAILS · BUILD 6</title>
 <style>
 :root{
   --bg:#3b3e45;--layer:#3a3835;--layer2:#4a4743;--line:#24221f;
@@ -11,7 +11,7 @@
   --mono:"IBM Plex Mono","SF Mono","Fira Code",ui-monospace,monospace;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--mono);overflow:hidden;}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--mono);overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 body{touch-action:none;}
 #gl{display:block;position:fixed;top:0;left:0;width:100%;height:100%;}
 #c2{display:none;position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;}
@@ -136,14 +136,14 @@ label.tbtn{display:inline-block;}
 <div id="welcome"><b>TRAILS</b>no visits collected yet · DATA → DEMO shows the look</div>
 
 <div id="rail">
-  <div class="title"><i>軌</i>TRAILS <span style="opacity:.55">b5</span></div>
+  <div class="title"><i>軌</i>TRAILS <span style="opacity:.55">b6</span></div>
   <div class="rg"><div class="rh"><i>源</i>SOURCE</div>
     <div class="sm" id="hSrc">—</div>
-    <div class="rv">VISITS<b id="hVis">0</b></div>
-    <div class="rv">TOOLS<b id="hTools">0</b></div>
-    <div class="rv">TAPS<b id="hTaps">0</b></div></div>
+    <div class="rv"><span id="lVis">VISITS</span><b id="hVis">0</b></div>
+    <div class="rv"><span id="lTools">TOOLS</span><b id="hTools">0</b></div>
+    <div class="rv"><span id="lTaps">TAPS</span><b id="hTaps">0</b></div></div>
   <div class="rg"><div class="rh"><i>再</i>PLAY</div>
-    <div class="rv">TIME<b id="hTime">--</b></div>
+    <div class="rv"><span id="lTime">TIME</span><b id="hTime">--</b></div>
     <div class="rv">LIVE<b id="hLive">0</b></div>
     <div class="sm" id="hDate">&nbsp;</div></div>
   <div class="rg"><div class="rh"><i>視</i>VIEW</div>
@@ -189,7 +189,43 @@ label.tbtn{display:inline-block;}
   <div id="deck-body">
 
     <div class="pn on" id="pn-data">
+      <div class="hint"><b>LOAD FILE reads anything.</b> TRAILS visit logs become the heat terrain. Every other file — BODY_FORGE, terrain / number grids, OBJ, CSV, point lists, pictures, audio, text, raw bytes — is drawn as a shape you can trace with ▶.</div>
       <div class="note" id="srcNote">—</div>
+      <div class="drow">
+        <button class="tbtn" id="reloadBtn">RELOAD LIVE</button>
+        <label class="tbtn" for="fileIn">LOAD FILE</label>
+        <button class="tbtn" id="demoBtn">DEMO DATA</button>
+      </div>
+      <div id="fileSec" style="display:none;flex-direction:column;gap:7px">
+        <div class="sec"><i>式</i>WHAT WAS READ</div>
+        <div class="note" id="fmtNote">—</div>
+        <div class="srow" id="rootRow" style="display:none"><span class="sdim">RECORDS AT</span><select id="rootSel"></select></div>
+        <div class="drow"><span class="sdim">PRESETS</span><span id="presetRow" class="drow"></span></div>
+        <div class="srow"><span class="sdim">X</span><select id="axX"></select></div>
+        <div class="srow"><span class="sdim">Y (UP)</span><select id="axY"></select></div>
+        <div class="srow"><span class="sdim">Z</span><select id="axZ"></select></div>
+        <div class="drow"><span class="sdim">SCALE</span><button class="tbtn on" id="scExact">EXACT</button><button class="tbtn" id="scFit">FIT</button></div>
+        <div class="hint"><b>EXACT</b> keeps true proportions (positions) · <b>FIT</b> stretches each axis to fill the box.</div>
+        <div class="srow"><span class="sdim">WALK ORDER</span><select id="walkSel">
+          <option value="file">FILE ORDER</option><option value="snake">GRID ROWS (SNAKE)</option><option value="near">NEAREST NEXT</option></select></div>
+        <div class="drow"><span class="sdim">COLOUR</span><button class="tbtn on" id="fcFile">FILE COLOURS</button><button class="tbtn" id="fcHeight">HEIGHT</button></div>
+        <div id="imgSec" style="display:none;flex-direction:column;gap:7px">
+          <div class="sec"><i>像</i>IMAGES + GRIDS</div>
+          <div class="srow"><span class="sdim">IMAGE GRID</span><input type="range" id="vImgGrid" min="32" max="320" step="8" value="160"><span class="sbadge" id="vImgGridV">160</span></div>
+          <div class="srow"><span class="sdim">DEPTH</span><input type="range" id="vImgDepth" min="0" max="8" step="0.1" value="2.5"><span class="sbadge" id="vImgDepthV">2.5</span></div>
+          <div class="drow"><span class="sdim">HEIGHT FROM</span>
+            <button class="tbtn on" id="isLum">BRIGHTNESS</button><button class="tbtn" id="isEdge">EDGES</button>
+            <button class="tbtn" id="isSat">SATURATION</button><button class="tbtn" id="isAlpha">ALPHA</button><button class="tbtn" id="isInv">INVERT</button></div>
+          <div class="srow"><span class="sdim">SMOOTH</span><input type="range" id="vImgSmooth" min="0" max="8" step="1" value="1"><span class="sbadge" id="vImgSmoothV">1</span></div>
+          <div class="srow"><span class="sdim">GAMMA</span><input type="range" id="vImgGamma" min="0.2" max="3" step="0.05" value="1"><span class="sbadge" id="vImgGammaV">1.00</span></div>
+        </div>
+        <div id="rigSec" style="display:none;flex-direction:column;gap:7px">
+          <div class="sec"><i>骨</i>RIG<span>BODY_FORGE clips · nothing plays until you pick one</span></div>
+          <div class="drow" id="rigClips"></div>
+          <div class="srow"><span class="sdim">CLIP SPEED</span><input type="range" id="vAnimSp" min="0.1" max="2" step="0.05" value="1"><span class="sbadge" id="vAnimSpV">1.00×</span></div>
+        </div>
+      </div>
+      <div id="visSec" style="display:flex;flex-direction:column;gap:7px">
       <div class="srow"><span class="sdim">TOOL</span><select id="fTool"></select></div>
       <div class="srow"><span class="sdim">RANGE</span><select id="fRange">
         <option value="1">LAST 24 H</option><option value="7">LAST 7 DAYS</option>
@@ -197,11 +233,6 @@ label.tbtn{display:inline-block;}
       <div class="srow"><span class="sdim">VISIT</span><select id="fSess"></select></div>
       <div class="srow"><span class="sdim">DEVICES</span><select id="fDev">
         <option value="all">ALL</option><option value="touch">TOUCH ONLY</option><option value="mouse">MOUSE ONLY</option></select></div>
-      <div class="drow">
-        <button class="tbtn" id="reloadBtn">RELOAD LIVE</button>
-        <label class="tbtn" for="fileIn">LOAD FILE</label>
-        <button class="tbtn" id="demoBtn">DEMO DATA</button>
-      </div>
       <div class="sec"><i>像</i>UNDERLAY<span>screenshot of a tool under its heat</span></div>
       <div class="drow">
         <label class="tbtn" for="underIn">LOAD SCREENSHOT</label>
@@ -210,6 +241,7 @@ label.tbtn{display:inline-block;}
       <div class="srow"><span class="sdim">SHOW-THROUGH</span><input type="range" id="vUnder" min="0" max="1" step="0.05" value="0.7"><span class="sbadge" id="vUnderV">0.70</span></div>
       <div class="sec"><i>計</i>STATS<span>for the visits shown</span></div>
       <div id="stats" class="hint">—</div>
+      </div>
       <div id="statusRow"><span id="statusMsg">READY</span><span id="tsEl">--</span></div>
     </div>
 
@@ -271,15 +303,17 @@ label.tbtn{display:inline-block;}
       <div class="srow"><span class="sdim">GHOST SIZE</span><input type="range" id="vGs" min="2" max="24" step="1" value="11"><span class="sbadge" id="vGsV">11</span></div>
       <div class="drow"><span class="sdim">SHOW</span>
         <button class="tbtn on" id="tGhost">GHOSTS</button><button class="tbtn" id="tLoop">LOOP</button></div>
+      <div class="sec"><i>描</i>FILES<span>▶ traces every record of a loaded file</span></div>
+      <div class="srow"><span class="sdim">TRACE TIME</span><input type="range" id="vDur" min="1" max="120" step="1" value="12"><span class="sbadge" id="vDurV">12 s</span></div>
     </div>
 
   </div>
 </div>
-<input type="file" id="fileIn" accept=".jsonl,.json,.txt,application/json,text/plain" multiple>
+<input type="file" id="fileIn" multiple>
 <input type="file" id="underIn" accept="image/*">
 <script>
 (function(){'use strict';
-const BUILD='TRAILS·5';
+const BUILD='TRAILS·6';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -293,7 +327,8 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('ERROR: '+((e.rea
 
 // ── settings (saved between sessions) ───────────────────────────────────────
 const V={render:'solid',grid:88,blur:2,height:2.6,curve:'sqrt',moveW:.25,ctrlW:1.5,light:.7,ps:2.5,bg:'slate',frame:true,glow:true,
-  under:.7,nav:'orbit',fric:.25,rot:1,walk:2.5,mode:'stack',speed:45,gap:4,trail:1.2,gs:11,ghosts:true,loop:false};
+  under:.7,nav:'orbit',fric:.25,rot:1,walk:2.5,mode:'stack',speed:45,gap:4,trail:1.2,gs:11,ghosts:true,loop:false,
+  fcol:'file',imgGrid:160,imgDepth:2.5,imgSrc:'lum',imgInv:false,imgSmooth:1,imgGamma:1,animSpeed:1,dur:12};
 const BG={slate:[59,62,69],dusk:[42,44,49],washi:[233,226,210],black:[11,11,12]};
 const isLight=()=>V.bg==='washi';
 const fgRGB=()=>isLight()?[34,32,28]:[247,234,214];
@@ -386,7 +421,7 @@ function demoData(){
 const toolName=p=>{const s=p.split('/').filter(Boolean);return s.length?s.join('/'):'home';};
 const fmtDate=ms=>{const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toTimeString().slice(0,5);};
 const fmtDur=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
-function setSource(label,sessions){S.src=label;S.sessions=sessions;buildToolList();applyFilters(false);if(!userCam)fitScene();}
+function setSource(label,sessions){if(typeof setMode==='function'&&MODE!=='visits')setMode('visits');S.src=label;S.sessions=sessions;buildToolList();applyFilters(false);if(!userCam)fitScene();}
 function buildToolList(){
   const counts={};S.sessions.forEach(s=>counts[s.p]=(counts[s.p]||0)+1);
   const sel=$('fTool'),cur=sel.value;
@@ -497,7 +532,7 @@ function mkProg(vs,fs){
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;
 }
 const ALLBUF=[];
-function Buf(el){const B={b:null,n:0,data:null,el:!!el};ALLBUF.push(B);return B;}
+function Buf(el){const B={b:null,n:0,data:null,el:!!el};ALLBUF.push(B);if(gl&&PROG)B.b=gl.createBuffer();return B;}
 let GFX_ERR='';
 function initGL(){
   PROG=null;LOC=null;
@@ -637,6 +672,7 @@ function panBy(dx,dy){const k=2*cam.radius*Math.tan(cam.fov*Math.PI/360)/Math.ma
 const railPx=()=>{const r=$('rail');return r&&!r.classList.contains('shut')?r.offsetWidth:0;};
 const freeW=()=>Math.max(1,innerWidth-railPx());
 function fitScene(){
+  if(typeof MODE!=='undefined'&&MODE==='file'){fitShape();return;}
   if(V.nav==='walk')return;
   const W=worldW(),Hh=V.height;
   cam.tx=0;cam.ty=Hh*.3;cam.tz=0;cam.vYaw=cam.vPitch=cam.vRoll=0;
@@ -683,6 +719,7 @@ function stepWalk(dt){
   if(L.dx||L.dy||R.dx||R.dy)placeWalkCam();
 }
 function setNav(m){
+  if(m==='walk'&&MODE==='file'){setStatus('WALK IS FOR THE VISIT TERRAIN — ORBIT / TRACKBALL FOR FILES',true);m='orbit';}
   const was=V.nav;V.nav=m;
   [['nOrbit','orbit'],['nTrack','trackball'],['nWalk','walk']].forEach(([id,v])=>$(id).classList.toggle('on',v===m));
   $('hNav').textContent=m.toUpperCase();
@@ -721,6 +758,7 @@ function renderGL(){
   const bg=BG[V.bg];
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(bg[0]/255,bg[1]/255,bg[2]/255,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const{M,eye}=matrices(),dpr=dprNow(),fadeOn=V.nav==='walk'?0:.12;
+  if(MODE==='file'){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);renderFileGL(M,eye,dpr);return;}
   const fx=cam.radius-WORLD_H*.6,fy=1/Math.max(WORLD_H*1.2,1e-3);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
@@ -763,6 +801,7 @@ function render2D(){
   const P=(x,y,z,o)=>{const w=M[3]*x+M[7]*y+M[11]*z+M[15];if(!(w>1e-6))return false;
     o[0]=((M[0]*x+M[4]*y+M[8]*z+M[12])/w*.5+.5)*W;o[1]=(.5-(M[1]*x+M[5]*y+M[9]*z+M[13])/w*.5)*Hh;o[2]=w;return true;};
   const rgb=(r,g,b)=>`rgb(${clamp(r*255|0,0,255)},${clamp(g*255|0,0,255)},${clamp(b*255|0,0,255)})`;
+  if(MODE==='file'){renderFile2D(ctx,W,Hh,P,rgb);return;}
   if(TER&&bTri.data){
     const n=S.cols*S.rows,sx=new Float32Array(n),sy=new Float32Array(n),sw=new Float32Array(n),A=[0,0,0];
     for(let i=0;i<n;i++){const k=i*10;if(P(TER[k],TER[k+1],TER[k+2],A)){sx[i]=A[0];sy[i]=A[1];sw[i]=A[2];}else sw[i]=-1;}
@@ -815,10 +854,12 @@ function stepPlay(dt){
   if(T>=S.dur){if(V.loop)T=0;else{T=S.dur;S.playing=false;}}
   S.head=T;accumulateTo(T,!S.playing);updateGhosts();syncPlay();
 }
-$('playBtn').addEventListener('click',()=>{if(!S.tl.length){setStatus('NOTHING TO PLAY',true);return;}
+$('playBtn').addEventListener('click',()=>{if(MODE==='file'){if(!D){setStatus('NOTHING LOADED',true);return;}
+    if(!F.playing&&F.i>=D.n)F.i=0;F.playing=!F.playing;syncFilePlay();return;}
+  if(!S.tl.length){setStatus('NOTHING TO PLAY — DATA → DEMO, OR LOAD A FILE',true);return;}
   if(!S.playing&&S.head>=S.dur)setHead(0);S.playing=!S.playing;syncPlay();});
-$('restartBtn').addEventListener('click',()=>{S.playing=false;setHead(0);});
-$('scrub').addEventListener('input',e=>{S.playing=false;setHead(+e.target.value/1000*S.dur);});
+$('restartBtn').addEventListener('click',()=>{if(MODE==='file'){F.playing=false;F.i=0;rebuildTrace();syncFilePlay();return;}S.playing=false;setHead(0);});
+$('scrub').addEventListener('input',e=>{if(MODE==='file'){if(!D)return;F.playing=false;F.i=Math.round(+e.target.value/1000*D.n);rebuildTrace();syncFilePlay();return;}S.playing=false;setHead(+e.target.value/1000*S.dur);});
 
 // ── rail + stats ─────────────────────────────────────────────────────────────
 function updateRail(){
@@ -929,9 +970,14 @@ $('reloadBtn').addEventListener('click',async()=>{setStatus('LOADING LIVE DATA�
   if(await loadLive())setStatus('LIVE · '+S.sessions.length+' VISITS');else setStatus('NO LIVE DATA HERE — OPEN THIS FROM YOUR GITHUB PAGES SITE',true);});
 const fileIn=$('fileIn');
 fileIn.addEventListener('change',async()=>{const fs=[...(fileIn.files||[])];if(!fs.length){setStatus('NO FILE CHOSEN',true);return;}
-  try{let t='';for(const f of fs)t+=(await f.text())+'\n';const ss=parseBatches(t);
-    setSource('file · '+fs.map(f=>f.name).join(', '),ss);setStatus(`READ ${ss.length} VISITS FROM ${fs.length} FILE${fs.length>1?'S':''}`,!ss.length);}
-  catch(err){setStatus('COULD NOT READ: '+err.message,true);}finally{fileIn.value='';}});
+  try{
+    // several visit logs at once combine; anything else: the first file is read as itself
+    let visits=[],other=null,names=[];
+    for(const f of fs){let t=null;if(f.size<60e6&&!/^(image|audio|video)\//.test(f.type||'')){try{t=await f.text();}catch(_){}}
+      const v=t?parseBatches(t):[];if(v.length){visits=visits.concat(v);names.push(f.name);}else if(!other)other=f;}
+    if(visits.length){setSource('file · '+names.join(', '),visits);setStatus(`READ ${visits.length} VISITS FROM ${names.length} FILE${names.length>1?'S':''}`);}
+    else if(other)await loadAnyFile(other);
+  }catch(err){setStatus('COULD NOT READ: '+String(err&&err.message||err).toUpperCase(),true);}finally{fileIn.value='';}});
 const underIn=$('underIn');
 underIn.addEventListener('change',()=>{const f=underIn.files&&underIn.files[0];if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{S.under=im;prepUnderlay();updateTerrain();setStatus('UNDERLAY · '+f.name);};
@@ -966,6 +1012,1169 @@ vRange('vGap','gap',v=>v+' s',null,()=>{if(V.mode==='cal'){buildTimeline();rebui
 vRange('vTrail','trail',v=>v.toFixed(1)+' s',updateGhosts);
 vRange('vGs','gs',null,()=>{dirty=true;});
 vToggle('tGhost','ghosts',updateGhosts);vToggle('tLoop','loop');
+
+// ════ TRI-VECTOR build 4 readers (copied unchanged) ════
+function parseLoose(text){
+  const notes=[];
+  if(text.charCodeAt(0)===0xFEFF){text=text.slice(1);notes.push('BOM');}
+  try{return{value:JSON.parse(text),notes};}catch(strictErr){
+    const san=sanitizeJSONText(text);
+    notes.push(...san.notes);
+    try{return{value:JSON.parse(san.text),notes};}catch(_){}
+    const scan=scanTopLevel(san.text);
+    const vals=[];let bad=0;
+    scan.parts.forEach(p=>{try{vals.push(JSON.parse(p));}catch(_){bad++;}});
+    if(scan.truncated&&scan.safe&&scan.safe.pos>scan.tailStart){
+      try{vals.push(JSON.parse(san.text.slice(scan.tailStart,scan.safe.pos)+scan.safe.closers));
+        notes.push('truncated file — recovered up to last complete item');}catch(_){bad++;}
+    }
+    if(vals.length===1&&scan.parts.length<=1)return{value:vals[0],notes};
+    if(vals.length>1){notes.push(`${vals.length} concatenated / line-delimited values`+(bad?`, ${bad} unparseable skipped`:''));return{value:vals,notes};}
+    throw strictErr;
+  }
+}
+function sanitizeJSONText(src){
+  const notes=new Set(),out=[],n=src.length;
+  const ctrl=s=>s.replace(/[\u0000-\u001f]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'));
+  const lastSig=()=>{let j=out.length-1;while(j>=0&&/^\s*$/.test(out[j]))j--;return j;};
+  const LIT={NaN:'null',Infinity:'null',undefined:'null',None:'null',True:'true',False:'false'};
+  let i=0;
+  while(i<n){
+    const c=src[i];
+    if(c==='"'){
+      let j=i+1;while(j<n){if(src[j]==='\\')j+=2;else if(src[j]==='"')break;else j++;}
+      let s=src.slice(i,Math.min(j+1,n));
+      if(/[\u0000-\u001f]/.test(s)){s='"'+ctrl(s.slice(1,-1))+'"';notes.add('raw control chars in strings');}
+      out.push(s);i=j+1;continue;
+    }
+    if(c==="'"){
+      let j=i+1,body='';
+      while(j<n&&src[j]!=="'"){
+        if(src[j]==='\\'&&j+1<n){const nx=src[j+1];body+=nx==="'"?"'":'\\'+nx;j+=2;}
+        else{body+=src[j]==='"'?'\\"':src[j];j++;}
+      }
+      out.push('"'+ctrl(body)+'"');i=j+1;notes.add('single-quoted strings');continue;
+    }
+    if(c==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++;notes.add('comments');continue;}
+    if(c==='/'&&src[i+1]==='*'){const e=src.indexOf('*/',i+2);i=e<0?n:e+2;notes.add('comments');continue;}
+    if(c==='#'){while(i<n&&src[i]!=='\n')i++;notes.add('comments');continue;}
+    if(c==='}'||c===']'){const j=lastSig();if(j>=0&&out[j]===','){out[j]='';notes.add('trailing commas');}out.push(c);i++;continue;}
+    if(/[A-Za-z_$]/.test(c)){
+      let j=i;while(j<n&&/[\w$]/.test(src[j]))j++;
+      const word=src.slice(i,j);
+      let k=j;while(k<n&&/\s/.test(src[k]))k++;
+      if(src[k]===':'){out.push(JSON.stringify(word));notes.add('unquoted keys');}
+      else if(hasOwn(LIT,word)){
+        if(word==='Infinity'||word==='NaN'){const s=lastSig();if(s>=0&&(out[s]==='-'||out[s]==='+'))out[s]='';}
+        out.push(LIT[word]);notes.add(`${word}→${LIT[word]}`);
+      }else out.push(word);
+      i=j;continue;
+    }
+    out.push(c);i++;
+  }
+  return{text:out.join(''),notes:[...notes]};
+}
+function scanTopLevel(t){
+  const parts=[],stack=[];let start=-1,inStr=false,es=false,safe=null;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(inStr){
+      if(es)es=false;else if(c==='\\')es=true;
+      else if(c==='"'){inStr=false;if(!stack.length&&start>=0&&t[start]==='"'){parts.push(t.slice(start,i+1));start=-1;}}
+      continue;
+    }
+    if(c==='"'){if(!stack.length&&start<0)start=i;inStr=true;continue;}
+    if(c==='{'||c==='['){if(!stack.length){if(start>=0)parts.push(t.slice(start,i));start=i;safe=null;}stack.push(c==='{'?'}':']');continue;}
+    if(c==='}'||c===']'){
+      stack.pop();
+      if(!stack.length){if(start>=0)parts.push(t.slice(start,i+1));start=-1;}
+      else safe={pos:i+1,closers:stack.slice().reverse().join('')};
+      continue;
+    }
+    if(!stack.length){
+      if(/[\s,]/.test(c)){if(start>=0){parts.push(t.slice(start,i));start=-1;}}
+      else if(start<0)start=i;
+    }
+  }
+  const truncated=stack.length>0||inStr;
+  if(!truncated&&start>=0)parts.push(t.slice(start));
+  return{parts:parts.filter(p=>p.trim()),truncated,safe,tailStart:truncated?start:-1};
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  PATHS · ROOTS · FIELDS (build 2)
+// ═══════════════════════════════════════════════════════════════════════════
+const WILD='\u0000*';
+const MAX_CHANNELS_PER_FIELD=64,FIELD_SCAN_RECORDS=4000,NESTED_SCAN=256,CAT_MAX_DISTINCT=256;
+
+function pathLabel(segs){
+  if(!segs.length)return'(value)';
+  let s='';
+  segs.forEach(seg=>{
+    if(seg===WILD)s+='[*]';
+    else if(typeof seg==='number')s+=`[${seg}]`;
+    else if(/^[A-Za-z_$][\w$]*$/.test(seg))s+=(s?'.':'')+seg;
+    else s+=`[${JSON.stringify(seg)}]`;
+  });
+  return s;
+}
+function getAtSegs(obj,segs){
+  let cur=obj;
+  for(const s of segs){
+    if(cur===null||typeof cur!=='object')return undefined;
+    if(typeof s==='number'){if(!Array.isArray(cur))return undefined;cur=cur[s];}
+    else{if(!hasOwn(cur,s))return undefined;cur=cur[s];}
+  }
+  return cur;
+}
+function resolveSegs(node,segs,i,out,cap){
+  if(out.length>=cap)return;
+  if(i===segs.length){out.push(node!==null&&typeof node==='object'?NaN:node);return;}
+  const s=segs[i];
+  if(s===WILD){
+    if(Array.isArray(node)){for(let j=0;j<node.length&&out.length<cap;j++)resolveSegs(node[j],segs,i+1,out,cap);}
+    else out.push(NaN);
+    return;
+  }
+  if(node!==null&&typeof node==='object'&&!Array.isArray(node)&&hasOwn(node,s))resolveSegs(node[s],segs,i+1,out,cap);
+  else out.push(NaN);
+}
+function findRootCandidates(json){
+  const cands=[];let visited=0;
+  (function visit(node,segs,depth){
+    if(node===null||typeof node!=='object'||depth>10||++visited>20000)return;
+    if(Array.isArray(node)){
+      let kind='series',fi=-1;
+      for(let i=0;i<Math.min(node.length,50);i++){const v=node[i];if(v!==null&&typeof v==='object'){kind=Array.isArray(v)?'rows':'records';fi=i;break;}}
+      if(node.length)cands.push({segs,kind,count:node.length,depth});
+      if(fi>=0)visit(node[fi],segs.concat(fi),depth+1);
+      return;
+    }
+    const keys=Object.keys(node);
+    const scalarCol=v=>{for(let i=0;i<Math.min(v.length,20);i++)if(v[i]!==null)return typeof v[i]!=='object';return false;};
+    const byLen=new Map();
+    keys.forEach(k=>{const v=node[k];if(Array.isArray(v)&&v.length>1&&scalarCol(v))byLen.set(v.length,(byLen.get(v.length)||0)+1);});
+    let bestLen=0,bestCols=0;
+    byLen.forEach((cols,len)=>{if(cols>=2&&(cols>bestCols||(cols===bestCols&&len>bestLen))){bestLen=len;bestCols=cols;}});
+    if(bestLen)cands.push({segs,kind:'columnar',count:bestLen,depth});
+    if(keys.length>=2){
+      const objs=keys.map(k=>node[k]).filter(v=>v!==null&&typeof v==='object'&&!Array.isArray(v));
+      if(objs.length>=.8*keys.length){
+        const sample=objs.slice(0,20).map(o=>new Set(Object.keys(o)));
+        const union=new Set();sample.forEach(s=>s.forEach(k=>union.add(k)));
+        const inter=[...union].filter(k=>sample.every(s=>s.has(k))).length;
+        if(union.size&&inter/union.size>=.5)cands.push({segs,kind:'keyed',count:keys.length,depth});
+      }
+    }
+    keys.forEach(k=>visit(node[k],segs.concat(k),depth+1));
+  })(json,[],0);
+  cands.push({segs:[],kind:'document',count:1,depth:0});
+  const W={records:1,rows:1,columnar:1,keyed:1,series:.6,document:0};
+  cands.forEach(c=>{c.score=c.count*W[c.kind];c.label=`${c.segs.length?pathLabel(c.segs):'$'} · ${c.kind} · ${c.count}`;});
+  cands.sort((a,b)=>b.score-a.score||a.depth-b.depth);
+  return cands;
+}
+function recordsFor(json,cand){
+  if(cand.recs)return cand.recs;                       // image scan source
+  const node=getAtSegs(json,cand.segs);
+  if(cand.kind==='document')return[node];
+  if(cand.kind==='columnar'){
+    const cols=Object.keys(node).filter(k=>Array.isArray(node[k])&&node[k].length===cand.count&&node[k].every(v=>v===null||typeof v!=='object'));
+    const out=new Array(cand.count);
+    for(let i=0;i<cand.count;i++){const r={};cols.forEach(k=>{r[k]=node[k][i];});out[i]=r;}
+    return out;
+  }
+  if(cand.kind==='keyed'){
+    return Object.keys(node).map(k=>{const v=node[k];
+      return(v!==null&&typeof v==='object'&&!Array.isArray(v))?Object.assign({},v,{'(key)':k}):{'(value)':v,'(key)':k};});
+  }
+  return node;
+}
+const NUM_RE=/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?%?$/;
+const DATE_RE=/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?\s*(?:Z|[+-]\d{2}:?\d{2})?)?$/i;
+function parseDateStr(s){
+  let t=s.trim().replace(' ','T').replace(',','.').replace(/\s+(?=[Zz+-]\d*)/,'');
+  t=t.replace(/([+-]\d{2})(\d{2})$/,'$1:$2');
+  return Date.parse(t);
+}
+function scalarKind(v){
+  if(typeof v==='number')return Number.isFinite(v)?'num':null;
+  if(typeof v==='boolean')return'bool';
+  if(typeof v==='string'){
+    const s=v.trim();if(!s)return null;
+    if(NUM_RE.test(s))return'num';
+    if(/^(true|false)$/i.test(s))return'bool';
+    if(DATE_RE.test(s)&&Number.isFinite(parseDateStr(s)))return'date';
+    return'str';
+  }
+  return null;
+}
+function newField(segs,map){
+  const f={segs,label:pathLabel(segs),num:0,bool:0,date:0,str:0,cats:new Map(),catOverflow:false,maxCh:0,order:map.size};
+  map.set(segs.join('\u0001'),f);return f;
+}
+function scanNode(node,segs,map,counts,depth){
+  if(node===undefined||depth>24)return;
+  if(node===null){const k=segs.join('\u0001');if(!map.has(k))newField(segs,map);return;}
+  if(Array.isArray(node)){const ws=segs.concat(WILD),lim=Math.min(node.length,NESTED_SCAN);for(let i=0;i<lim;i++)scanNode(node[i],ws,map,counts,depth+1);return;}
+  if(typeof node==='object'){for(const k of Object.keys(node))scanNode(node[k],segs.concat(k),map,counts,depth+1);return;}
+  const kind=scalarKind(node);if(!kind)return;
+  const key=segs.join('\u0001');
+  let f=map.get(key);if(!f)f=newField(segs,map);
+  f[kind]++;
+  if(kind==='str'&&!f.catOverflow&&!f.cats.has(node)){if(f.cats.size>=CAT_MAX_DISTINCT)f.catOverflow=true;else f.cats.set(node,f.cats.size);}
+  counts.set(key,(counts.get(key)||0)+1);
+}
+function scanFields(recs){
+  const map=new Map();
+  const n=recs.length,take=Math.min(n,FIELD_SCAN_RECORDS),step=n/Math.max(take,1);
+  for(let t=0;t<take;t++){
+    const counts=new Map();
+    scanNode(recs[Math.floor(t*step)],[],map,counts,0);
+    counts.forEach((c,k)=>{const f=map.get(k);if(c>f.maxCh)f.maxCh=c;});
+  }
+  const out=[];
+  map.forEach(f=>{
+    if(f.num+f.bool+f.date+f.str===0)return;
+    const nb=f.num+f.bool;
+    if(nb>0&&nb>=f.date&&nb>=f.str)f.type=f.num?'num':'bool';
+    else if(f.date>0&&f.date>=f.str)f.type='date';
+    else f.type=f.catOverflow?'text':'cat';
+    f.maxCh=Math.max(1,Math.min(f.maxCh,MAX_CHANNELS_PER_FIELD));
+    out.push(f);
+  });
+  const rank={num:0,bool:0,date:0,cat:1,text:2};
+  out.sort((a,b)=>rank[a.type]-rank[b.type]||a.order-b.order);
+  return out;
+}
+function toFieldNumber(v,f,catMap){
+  if(v===null||v===undefined||(typeof v==='number'&&!Number.isFinite(v)))return NaN;
+  switch(f.type){
+    case'num':case'bool':
+      if(typeof v==='number')return v;
+      if(typeof v==='boolean')return v?1:0;
+      if(typeof v==='string'){const s=v.trim();if(NUM_RE.test(s))return parseFloat(s);if(/^true$/i.test(s))return 1;if(/^false$/i.test(s))return 0;}
+      return NaN;
+    case'date':
+      if(typeof v==='number')return v;
+      if(typeof v==='string'&&DATE_RE.test(v.trim()))return parseDateStr(v);
+      return NaN;
+    case'cat':{const key=typeof v==='string'?v:String(v);if(!catMap.has(key))catMap.set(key,catMap.size);return catMap.get(key);}
+  }
+  return NaN;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  READERS — your own tools' exports are recognised by name and read exactly.
+//  Anything else is read generically, with coordinates kept at true shape.
+//  Every reader returns the same thing: numeric columns + a pen preset.
+// ═══════════════════════════════════════════════════════════════════════════
+function newData(kind,title){return{kind,title,lines:[],n:0,cols:new Map(),keys:[],rgb:null,edges:null,tris:null,grid:null,preset:null,walk:'file'};}
+function addCol(D,key,label,vals){D.cols.set(key,{key,label:label||key,vals});D.keys.push(key);}
+const ax=(k,neg,mul,own)=>k?{k,neg:!!neg,mul:mul||1,own:!!own}:null;
+function edgesFromFaces(faces,n){
+  const seen=new Set(),out=[];
+  const add=(a,b)=>{if(a===b||a<0||b<0||a>=n||b>=n)return;if(a>b){const t=a;a=b;b=t;}const k=a*n+b;if(!seen.has(k)){seen.add(k);out.push(a,b);}};
+  for(const f of faces)for(let i=0;i<f.length;i++)add(f[i],f[(i+1)%f.length]);
+  return new Uint32Array(out);
+}
+// triangles for the solid surface: polygon faces → fans; grids → two per cell
+function trisFromFaces(faces,n){
+  const t=[];
+  for(const f of faces){if(!f||f.length<3)continue;for(let k=1;k+1<f.length;k++){const a=f[0],b=f[k],c=f[k+1];
+    if(a>=0&&b>=0&&c>=0&&a<n&&b<n&&c<n&&a!==b&&b!==c&&a!==c)t.push(a,b,c);}}
+  return t.length?new Uint32Array(t):null;
+}
+function trisFromGrid(w,h,idx){
+  const t=[];
+  for(let y=0;y+1<h;y++)for(let x=0;x+1<w;x++){
+    const a=idx[y*w+x],b=idx[y*w+x+1],c=idx[(y+1)*w+x],d=idx[(y+1)*w+x+1];
+    if(a>=0&&b>=0&&c>=0)t.push(a,c,b);if(b>=0&&c>=0&&d>=0)t.push(b,c,d);}
+  return t.length?new Uint32Array(t):null;
+}
+function lumOf(r,g,b){return .299*r+.587*g+.114*b;}
+
+// ── CONSTELLATION mesh JSON (format:'constellation_mesh') ───────────────────
+function readConstellation(o,name){
+  const D=newData('constellation','CONSTELLATION mesh');
+  const V3=o.vertices||[],n=V3.length;D.n=n;
+  const f=k=>new Float64Array(n);
+  const X=f(),Y=f(),Z=f(),R=f(),G=f(),B=f(),L=f(),E=f(),I=f();
+  const cols=Array.isArray(o.colors)?o.colors:null;
+  let cmax=0;if(cols)for(const c of cols)if(c)cmax=Math.max(cmax,c[0],c[1],c[2]);
+  const cs=cmax>1?1/255:1;
+  for(let i=0;i<n;i++){
+    const v=V3[i]||[];X[i]=+v[0];Y[i]=+v[1];Z[i]=+v[2];I[i]=i;
+    const c=cols&&cols[i]||[NaN,NaN,NaN];R[i]=+c[0];G[i]=+c[1];B[i]=+c[2];
+    L[i]=Array.isArray(o.lum)?+o.lum[i]:lumOf(R[i],G[i],B[i])*cs;
+    E[i]=Array.isArray(o.edge)?+o.edge[i]:NaN;
+  }
+  [['x',X],['y',Y],['z',Z],['r',R],['g',G],['b',B],['lum',L],['edge',E],['index',I]].forEach(([k,v])=>addCol(D,k,k,v));
+  if(cols)D.rgb={r:R.map(v=>v*cs),g:G.map(v=>v*cs),b:B.map(v=>v*cs)};
+  if(Array.isArray(o.faces)){D.edges=edgesFromFaces(o.faces,n);D.tris=trisFromFaces(o.faces,n);}
+  D.preset=[{name:'SPACE',axes:[ax('x'),ax('y'),ax('z')],scale:'exact'},
+            {name:'COLOUR',axes:[ax('r'),ax('g'),ax('b')],scale:'exact'},
+            {name:'SIGNAL',axes:[ax('lum'),ax('edge'),ax('z')],scale:'fit'}];
+  D.walk='near';
+  const p=o.params||{};
+  D.lines.push(`<b>CONSTELLATION mesh</b> v${o.version||'?'} · read exactly`,
+    `${n} vertices · ${(o.faces||[]).length} faces · ${D.edges?D.edges.length/2:0} edges`,
+    o.source?`source image ${o.source.w}×${o.source.h}`:'',
+    Object.keys(p).length?'params: '+Object.entries(p).map(([k,v])=>`${k} ${v}`).join(' · '):'');
+  return D;
+}
+
+// ── ODM_CORE_FORGE spatial telemetry (exportMeta + vertexDataMatrix) ─────────
+function readODMTelemetry(o,name){
+  const D=newData('odm','ODM spatial telemetry');
+  const m=o.exportMeta||{},pts=o.vertexDataMatrix||[],n=pts.length;D.n=n;
+  let d=+m.systemDensity||0;
+  if(!d){for(const p of pts)if(p&&p.gridIndex)d=Math.max(d,p.gridIndex.x+1,p.gridIndex.y+1);}
+  const Gs=+m.physicalGridSize||d,HS=Number.isFinite(+m.appliedHeightScale)?+m.appliedHeightScale:Gs*.25;
+  const f=()=>new Float64Array(n);
+  const X=f(),H=f(),Z=f(),GX=f(),GY=f(),PX=f(),PY=f(),EN=f(),ER=f(),R=f(),G=f(),B=f(),L=f();
+  const idx=new Int32Array(d*d).fill(-1);
+  for(let i=0;i<n;i++){
+    const p=pts[i]||{},gi=p.gridIndex||{},pc=p.pixelCoordinate||{};
+    GX[i]=+gi.x;GY[i]=+gi.y;PX[i]=+pc.x;PY[i]=+pc.y;EN[i]=+p.elevationNormalized;ER[i]=+p.elevationRaw;
+    X[i]=(GX[i]/Math.max(1,d-1)-.5)*Gs;Z[i]=(GY[i]/Math.max(1,d-1)-.5)*Gs;H[i]=EN[i]*HS;
+    const c=p.colorRGB||[NaN,NaN,NaN],k=(c[0]>1||c[1]>1||c[2]>1)?1/255:1;      // same rule ODM uses
+    R[i]=c[0]*k;G[i]=c[1]*k;B[i]=c[2]*k;L[i]=lumOf(R[i],G[i],B[i]);
+    if(GX[i]>=0&&GY[i]>=0&&GX[i]<d&&GY[i]<d)idx[GY[i]*d+GX[i]]=i;
+  }
+  [['x',X,'x (world)'],['height',H,'height (world)'],['z',Z,'z (world)'],['gridX',GX],['gridY',GY],['pixelX',PX],['pixelY',PY],
+   ['elevN',EN,'elevationNormalized'],['elevRaw',ER,'elevationRaw'],['r',R],['g',G],['b',B],['lum',L]].forEach(([k,v,l])=>addCol(D,k,l||k,v));
+  D.rgb={r:R,g:G,b:B};D.grid={w:d,h:d,idx};
+  const e=[];for(let y=0;y<d;y++)for(let x=0;x<d;x++){const a=idx[y*d+x];if(a<0)continue;
+    if(x+1<d&&idx[y*d+x+1]>=0)e.push(a,idx[y*d+x+1]);if(y+1<d&&idx[(y+1)*d+x]>=0)e.push(a,idx[(y+1)*d+x]);}
+  D.edges=new Uint32Array(e);D.tris=trisFromGrid(d,d,idx);
+  D.preset=[{name:'SPACE',axes:[ax('x'),ax('height'),ax('z')],scale:'exact'},
+            {name:'COLOUR',axes:[ax('r'),ax('g'),ax('b')],scale:'exact'},
+            {name:'SIGNAL',axes:[ax('elevRaw'),ax('elevN'),ax('lum')],scale:'fit'}];
+  D.walk='snake';
+  D.lines.push(`<b>ODM spatial telemetry</b> · read exactly`,`${d}×${d} grid · ${n} points`,
+    `grid size ${Gs} · height scale ${Number.isFinite(+m.appliedHeightScale)?HS:HS+' (assumed — not in file)'}`,
+    m.layoutConfiguration?`layout ${m.layoutConfiguration}`:'',m.timestamp?`exported ${m.timestamp}`:'');
+  return D;
+}
+
+// ── ODM project / preset file (format:'odm-project') ─────────────────────────
+function readODMProject(o,name){
+  const D=newData('odm-project','ODM project settings');
+  const groups=Object.keys(o).filter(k=>o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]));
+  const rec=[];
+  groups.forEach((g,gi)=>Object.keys(o[g]).forEach((k,ki)=>{const v=+o[g][k];if(Number.isFinite(v))rec.push([gi,ki,v,Math.sign(v)*Math.log10(1+Math.abs(v)),g+'.'+k]);}));
+  const n=rec.length;D.n=n;
+  const col=j=>Float64Array.from(rec,r=>r[j]);
+  addCol(D,'group',`group (${groups.join(' / ')})`,col(0));addCol(D,'param','param # in group',col(1));
+  addCol(D,'value','value',col(2));addCol(D,'log','signed log10 value',col(3));
+  D.names=rec.map(r=>r[4]);
+  D.preset=[{name:'VALUE',axes:[ax('group'),ax('value'),ax('param')],scale:'fit'},
+            {name:'LOG',axes:[ax('group'),ax('log'),ax('param')],scale:'fit'},
+            {name:'ORDER',axes:[ax('param'),ax('log'),ax('value')],scale:'fit'}];
+  D.lines.push(`<b>ODM project settings</b> v${o.version||'?'} · read exactly`,`${n} tuned values in ${groups.length} groups: ${groups.join(', ')}`,
+    o.gameMode?`game mode ${o.gameMode}`:'',o.saved?`saved ${o.saved}`:'');
+  return D;
+}
+
+// ── OBJ (CONSTELLATION_SOLID exports, any OBJ) ───────────────────────────────
+function readOBJ(text,name){
+  const D=newData('obj','OBJ mesh');
+  const xs=[],ys=[],zs=[],rs=[],gs=[],bs=[],faces=[];let hasC=false;
+  for(const raw of text.split(/\r?\n/)){
+    const l=raw.trim();
+    if(l.startsWith('v ')){const t=l.split(/\s+/);xs.push(+t[1]);ys.push(+t[2]);zs.push(+t[3]);
+      if(t.length>=7){hasC=true;rs.push(+t[4]);gs.push(+t[5]);bs.push(+t[6]);}else{rs.push(NaN);gs.push(NaN);bs.push(NaN);}}
+    else if(l.startsWith('f ')){const nv=xs.length;
+      faces.push(l.split(/\s+/).slice(1).map(s=>{let k=parseInt(s.split('/')[0],10);return k<0?nv+k:k-1;}));}
+  }
+  const n=xs.length;D.n=n;
+  const F=a=>Float64Array.from(a);
+  addCol(D,'x','x',F(xs));addCol(D,'y','y',F(ys));addCol(D,'z','z',F(zs));
+  if(hasC){addCol(D,'r','r',F(rs));addCol(D,'g','g',F(gs));addCol(D,'b','b',F(bs));
+    const mx=Math.max(...rs.filter(Number.isFinite),...gs.filter(Number.isFinite),...bs.filter(Number.isFinite),0),k=mx>1?1/255:1;
+    D.rgb={r:F(rs.map(v=>v*k)),g:F(gs.map(v=>v*k)),b:F(bs.map(v=>v*k))};}
+  addCol(D,'index','vertex #',F(xs.map((_,i)=>i)));
+  const R=new Float64Array(n);for(let i=0;i<n;i++)R[i]=Math.hypot(xs[i],ys[i],zs[i]);addCol(D,'radius','distance from origin',R);
+  if(faces.length){D.edges=edgesFromFaces(faces,n);D.tris=trisFromFaces(faces,n);}
+  D.preset=[{name:'SPACE',axes:[ax('x'),ax('y'),ax('z')],scale:'exact'},
+            hasC?{name:'COLOUR',axes:[ax('r'),ax('g'),ax('b')],scale:'exact'}:{name:'ORDER',axes:[ax('index'),ax('y'),ax('radius')],scale:'fit'},
+            {name:'SIGNAL',axes:[ax('radius'),ax('y'),ax('index')],scale:'fit'}];
+  D.walk='near';
+  D.lines.push(`<b>OBJ mesh</b> · read exactly`,`${n} vertices · ${faces.length} faces${hasC?' · vertex colours':''}`);
+  return D;
+}
+
+// ── CSV / TSV (GYRO_PROBE logs, spreadsheets) ────────────────────────────────
+function splitCSVLine(line,del){
+  const out=[];let cur='',q=false;
+  for(let i=0;i<line.length;i++){const c=line[i];
+    if(q){if(c==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;else if(c===del){out.push(cur);cur='';}else cur+=c;}
+  out.push(cur);return out;
+}
+function looksCSV(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim()).slice(0,6);
+  if(lines.length<2)return null;
+  const t=lines[0].trim()[0];if(t==='{'||t==='['||t==='<')return null;
+  for(const del of[',','\t',';']){const c=lines.map(l=>splitCSVLine(l,del).length);if(c[0]>1&&c.every(x=>x===c[0]))return del;}
+  return null;
+}
+function readCSV(text,name,del){
+  const D=newData('csv','CSV table');
+  const rows=text.split(/\r?\n/).filter(l=>l.trim()).map(l=>splitCSVLine(l,del).map(s=>s.trim()));
+  const head=rows[0].some(s=>s!==''&&!NUM_RE.test(s))?rows.shift():rows[0].map((_,i)=>'col'+(i+1));
+  const n=rows.length;D.n=n;
+  head.forEach((h,j)=>{const v=new Float64Array(n);let ok=0;
+    for(let i=0;i<n;i++){const s=rows[i][j];v[i]=s!==undefined&&NUM_RE.test(s)?parseFloat(s):NaN;if(Number.isFinite(v[i]))ok++;}
+    if(ok>=n*.6)addCol(D,'c'+j,h||'col'+(j+1),v);});
+  {const I=new Float64Array(n);for(let i=0;i<n;i++)I[i]=i;addCol(D,'#','row #',I);}
+  D.lines.push(`<b>${del==='\t'?'TSV':'CSV'} table</b> · ${n} rows · ${D.keys.length} numeric columns of ${head.length}`);
+  genericPreset(D);
+  return D;
+}
+
+// ── IMAGE (photo, render, depth map) → pixel grid, true aspect ───────────────
+// Each sampled pixel is a record: position on the picture, brightness as height,
+// colour, edge strength (Sobel), hue and saturation. Grid + depth are sliders.
+function readImage(img,name){
+  const D=newData('image','Image');
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  if(!iw||!ih)throw new Error('image has no size');
+  const s=Math.min(1,V.imgGrid/Math.max(iw,ih));
+  const w=Math.max(2,Math.round(iw*s)),h=Math.max(2,Math.round(ih*s)),n=w*h;D.n=n;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x2=c.getContext('2d');x2.drawImage(img,0,0,w,h);
+  let px;try{px=x2.getImageData(0,0,w,h).data;}catch(err){throw new Error('this image cannot be read pixel by pixel ('+err.message+')');}
+  c.width=c.height=1;
+  const f=()=>new Float64Array(n);
+  const X=f(),Hh=f(),Z=f(),PX=f(),PY=f(),R=f(),G=f(),B=f(),L=f(),E=f(),HU=f(),SA=f(),AL=f();
+  const W=10,Dd=W*h/w;                                   // picture is 10 units wide, depth keeps its aspect
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x,o=i*4,r=px[o]/255,g=px[o+1]/255,b=px[o+2]/255;
+    R[i]=r;G[i]=g;B[i]=b;AL[i]=px[o+3]/255;L[i]=lumOf(r,g,b);PX[i]=x;PY[i]=y;
+    X[i]=(x/(w-1)-.5)*W;Z[i]=(y/(h-1)-.5)*Dd;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),dl=mx-mn;
+    SA[i]=mx?dl/mx:0;
+    let hu=0;if(dl){hu=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;hu*=60;if(hu<0)hu+=360;}HU[i]=hu;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const at=(xx,yy)=>L[clamp(yy,0,h-1)*w+clamp(xx,0,w-1)];
+    const gx=at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1)-at(x-1,y-1)-2*at(x-1,y)-at(x-1,y+1);
+    const gy=at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1)-at(x-1,y-1)-2*at(x,y-1)-at(x+1,y-1);
+    E[y*w+x]=Math.hypot(gx,gy)/4;
+  }
+  // HEIGHT: source → normalise 0..1 → smooth → invert → gamma → × depth (transparent pixels left out)
+  const SRC={lum:['brightness',L],edge:['edges',E],sat:['saturation',SA],alpha:['alpha',AL]}[V.imgSrc]||['brightness',L];
+  const hv=Float64Array.from(SRC[1]);
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<n;i++){const v=hv[i];if(v<lo)lo=v;if(v>hi)hi=v;}
+  const sp=hi-lo;
+  if(V.imgSrc==='edge'&&sp>0)for(let i=0;i<n;i++)hv[i]=(hv[i]-lo)/sp;            // edges have no natural 0..1, so stretch them
+  const mask=new Uint8Array(n);for(let i=0;i<n;i++)mask[i]=(V.imgSrc==='alpha'||AL[i]>=.02)?1:0;
+  Hh.set(heightPipe(hv,w,h,mask));
+  const hLbl=`height (${V.imgInv?'inverted ':''}${SRC[0]} × depth)`;
+  [['x',X,'x (picture)'],['height',Hh,hLbl],['z',Z,'z (picture)'],['pixelX',PX],['pixelY',PY],
+   ['r',R],['g',G],['b',B],['lum',L,'brightness'],['edge',E,'edge strength'],['hue',HU,'hue°'],['sat',SA,'saturation']].forEach(([k,v,l])=>addCol(D,k,l||k,v));
+  D.rgb={r:R,g:G,b:B};
+  const idx=new Int32Array(n);for(let i=0;i<n;i++)idx[i]=i;D.grid={w,h,idx};
+  const e=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=y*w+x;if(x+1<w)e.push(a,a+1);if(y+1<h)e.push(a,a+w);}
+  D.edges=new Uint32Array(e);D.tris=trisFromGrid(w,h,idx);
+  D.preset=[{name:'SPACE',axes:[ax('x'),ax('height'),ax('z')],scale:'exact'},
+            {name:'COLOUR',axes:[ax('r'),ax('g'),ax('b')],scale:'exact'},
+            {name:'SIGNAL',axes:[ax('lum'),ax('edge'),ax('sat')],scale:'fit'}];
+  D.walk='snake';
+  D.lines.push(`<b>Image</b> ${iw}×${ih} · sampled ${w}×${h} = ${n} points`,
+    `height = ${V.imgInv?'inverted ':''}${SRC[0]}${V.imgSmooth?' · smooth '+V.imgSmooth:''}${V.imgGamma!==1?' · gamma '+V.imgGamma:''} × ${V.imgDepth}`);
+  return D;
+}
+// separable box blur, radius r, edge-clamped; NaN-safe
+function boxBlur(a,w,h,r){
+  const t=new Float64Array(a.length),o=new Float64Array(a.length);
+  for(let y=0;y<h;y++){const row=y*w;for(let x=0;x<w;x++){let s=0,c=0;for(let k=-r;k<=r;k++){const v=a[row+clamp(x+k,0,w-1)];if(Number.isFinite(v)){s+=v;c++;}}t[row+x]=c?s/c:a[row+x];}}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let s=0,c=0;for(let k=-r;k<=r;k++){const v=t[clamp(y+k,0,h-1)*w+x];if(Number.isFinite(v)){s+=v;c++;}}o[y*w+x]=c?s/c:t[y*w+x];}
+  return o;
+}
+function decodeImage(src){
+  return new Promise((res,rej)=>{
+    const url=typeof src==='string'?src:URL.createObjectURL(src),im=new Image();
+    const done=()=>{if(typeof src!=='string')setTimeout(()=>URL.revokeObjectURL(url),0);};
+    im.onload=()=>{done();res(im);};
+    im.onerror=()=>{done();rej(new Error('could not decode this image'));};
+    im.src=url;
+  });
+}
+// first data:image/... string anywhere in a JSON (HDM / DEPTH_FORGE style exports carry one)
+function findDataImage(j){
+  let hit=null,seen=0;
+  (function walk(v,d){
+    if(hit||d>12||++seen>50000)return;
+    if(typeof v==='string'){if(v.length>100&&/^data:image\/[a-z+.-]+;base64,/i.test(v))hit=v;return;}
+    if(v&&typeof v==='object'){if(Array.isArray(v)){for(const x of v){walk(x,d+1);if(hit)return;}}else for(const k in v){walk(v[k],d+1);if(hit)return;}}
+  })(j,0);
+  return hit;
+}
+
+// ── generic JSON (any shape) ─────────────────────────────────────────────────
+function readGenericJSON(json,name,cand){
+  const D=newData('json','JSON');
+  const recs=recordsFor(json,cand)||[];D.n=recs.length;
+  const fields=scanFields(recs).filter(f=>f.type!=='text');
+  for(const f of fields){
+    const ch=Math.min(f.maxCh,4),cm=f.type==='cat'?new Map(f.cats):null;
+    const cols=Array.from({length:ch},()=>new Float64Array(recs.length).fill(NaN));
+    for(let r=0;r<recs.length;r++){
+      const leaves=[];resolveSegs(recs[r],f.segs,0,leaves,ch);
+      for(let k=0;k<ch&&k<leaves.length;k++)cols[k][r]=toFieldNumber(leaves[k],f,cm);
+    }
+    const base=f.label.replace(/\[\*\]$/,'');
+    cols.forEach((v,k)=>addCol(D,f.label+(ch>1?'#'+k:''),ch>1?`${base}[${k}]`:f.label+(f.type!=='num'?` (${f.type})`:''),v));
+  }
+  {const I=new Float64Array(recs.length);for(let i=0;i<recs.length;i++)I[i]=i;addCol(D,'#','record #',I);}
+  D.lines.push(`<b>JSON</b> · ${recs.length} records at ${cand.segs.length?pathLabel(cand.segs):'$'} (${cand.kind}) · ${D.keys.length} numeric fields`);
+  genericPreset(D);
+  return D;
+}
+
+// Find real coordinates / colours / triplets by name, otherwise fall back to field order.
+function genericPreset(D){
+  const keys=D.keys.slice(),lab=k=>D.cols.get(k).label.toLowerCase().replace(/\s*\(.*\)$/,'').replace(/\[\*\]/g,'');
+  const info=keys.map(k=>{const s=lab(k),m=s.match(/([^.\[\]]+)(?:\[(\d+)\])?$/);
+    return m?{k,base:m[1],ch:m[2]!==undefined?+m[2]:-1,parent:s.slice(0,s.length-m[0].length)}:{k,base:s,ch:-1,parent:''};});
+  const used=new Set(),free=k=>k&&!used.has(k);
+  const find=(parent,names)=>{for(const nm of names){const h=info.find(i=>i.parent===parent&&i.base===nm&&i.ch<0&&free(i.k));if(h)return h.k;}return null;};
+  const arr3=re=>{for(const i of info){if(i.ch!==0||!re.test(i.base)||!free(i.k))continue;const s=i.parent+i.base;
+    const c1=info.find(j=>j.parent+j.base===s&&j.ch===1),c2=info.find(j=>j.parent+j.base===s&&j.ch===2);if(c1)return[i.k,c1.k,c2?c2.k:null];}return null;};
+  const pens=[],claim=p=>{p.axes.forEach(a=>a&&used.add(a.k));pens.push(p);return p;};
+  let space=null,colour=null;
+  // 1 · positions: x/y/z under one parent
+  for(const i of info){if(i.ch>=0||i.base!=='x'||!free(i.k))continue;const y=find(i.parent,['y']);if(!y)continue;const z=find(i.parent,['z']);
+    space=claim({name:'SPACE',axes:[ax(i.k),ax(y),z?ax(z):null],scale:'exact'});break;}
+  // 2 · latitude / longitude (+ altitude, fitted on its own because metres ≠ degrees)
+  if(!space)for(const i of info){if(i.ch>=0||!/^(lat|latitude)$/.test(i.base))continue;
+    const lo=find(i.parent,['lon','lng','long','longitude']);if(!lo)continue;
+    const al=find(i.parent,['alt','altitude','elevation','ele','height','z']);
+    const lv=D.cols.get(i.k).vals;let s=0,c=0;lv.forEach(v=>{if(Number.isFinite(v)){s+=v;c++;}});
+    const k=Math.cos((c?s/c:0)*Math.PI/180);                       // a degree of longitude shrinks with latitude
+    space=claim({name:'MAP',axes:[ax(lo,false,k),al?ax(al,false,1,true):null,ax(i.k,true)],scale:'exact'});
+    D.lines.push(`longitude scaled ×${k.toFixed(3)} for latitude${al?' · altitude fitted separately (metres vs degrees)':''}`);break;}
+  // 3 · 3-number arrays named like positions
+  if(!space){const a=arr3(/^(pos|position|positions|coord|coords|coordinates|xyz|p|point|points|vertex|vertices|v|loc|location|center|centre)$/);
+    if(a)space=claim({name:'SPACE',axes:a.map(k=>ax(k)),scale:'exact'});}
+  // 4 · colours
+  for(const i of info){if(i.ch>=0||!/^(r|red)$/.test(i.base)||!free(i.k))continue;const g=find(i.parent,['g','green']),b2=find(i.parent,['b','blue']);
+    if(g&&b2){colour=claim({name:'COLOUR',axes:[ax(i.k),ax(g),ax(b2)],scale:'exact'});break;}}
+  if(!colour){const a=arr3(/^(color|colour|colors|colours|rgb|col|c)$/);if(a&&a[2])colour=claim({name:'COLOUR',axes:a.map(k=>ax(k)),scale:'exact'});}
+  if(colour){const cv=colour.axes.map(a=>D.cols.get(a.k).vals);let mx=0;cv.forEach(v=>v.forEach(x=>{if(x>mx)mx=x;}));const s=mx>1.0001?1/255:1;
+    D.rgb={r:cv[0].map(v=>v*s),g:cv[1].map(v=>v*s),b:cv[2].map(v=>v*s)};}
+  // 5 · other triplets: ax/ay/az, accX/accY/accZ, gyro_x…, alpha/beta/gamma (same units → exact)
+  for(const i of info){if(pens.length>=3)break;if(i.ch>=0||!free(i.k))continue;
+    const m=i.base.match(/^(.*?)[_\-.]?x$/);if(!m||!m[1])continue;
+    const pre=m[1],y=info.find(j=>j.parent===i.parent&&free(j.k)&&new RegExp('^'+pre.replace(/[^\w]/g,'\\$&')+'[_\\-.]?y$').test(j.base)),
+          z=info.find(j=>j.parent===i.parent&&free(j.k)&&new RegExp('^'+pre.replace(/[^\w]/g,'\\$&')+'[_\\-.]?z$').test(j.base));
+    if(y&&z)claim({name:pre.toUpperCase()+' XYZ',axes:[ax(i.k),ax(y.k),ax(z.k)],scale:'exact'});}
+  if(pens.length<3){const a=find('',['alpha']),b2=find('',['beta']),g=find('',['gamma']);
+    if(a&&b2&&g)claim({name:'ROTATION',axes:[ax(a),ax(b2),ax(g)],scale:'exact'});}
+  // 6 · whatever is left, in file order (true numbers before categories)
+  const isCat=k=>/\((cat|bool|date)\)$/.test(D.cols.get(k).label);
+  const real=keys.filter(k=>k!=='#');
+  const rest=real.filter(k=>!used.has(k)).sort((a,b)=>isCat(a)-isCat(b));
+  const names=['A','B','C'];
+  while(pens.length<3){const a=rest.splice(0,3);pens.push({name:pens.length&&(space||colour)?(pens.some(p=>p.name==='SIGNAL')?'SIGNAL 2':'SIGNAL'):names[pens.length],axes:[0,1,2].map(j=>a[j]?ax(a[j]):null),scale:'fit'});}
+  // 7 · a pen left empty still gets a view: the fields over record order, then the fields against each other
+  const pool=real.slice().sort((a,b)=>isCat(a)-isCat(b)),hasIdx=D.cols.has('#');
+  let combo=0;
+  pens.forEach(p=>{if(p.axes.some(Boolean)||!pool.length)return;
+    const f0=pool[0],f1=pool[1]||null,f2=pool[2]||null;
+    if(combo===0&&hasIdx){p.name='OVER ORDER';p.axes=[ax('#'),ax(f0),f1?ax(f1):null];}
+    else{p.name='CROSS';p.axes=f1?[ax(f1),ax(f2||f0),ax(f2?f0:(hasIdx?'#':null))]:[ax(f0),hasIdx?ax('#'):null,null];}
+    combo++;});
+  D.preset=pens.slice(0,3);
+  if(space)D.lines.push(`found ${space.name==='MAP'?'latitude / longitude':'x / y / z positions'} → drawn at true proportions`);
+  if(colour)D.lines.push('found colours → FILE COLOURS palette uses them');
+}
+
+
+// ── shared height pipeline (images + number grids): 0..1 → smooth → invert → gamma → × depth ──
+function heightPipe(v01,w,h,mask){
+  let hv=v01;
+  if(V.imgSmooth>0)hv=boxBlur(hv,w,h,V.imgSmooth);
+  const out=new Float64Array(hv.length),gm=V.imgGamma;
+  for(let i=0;i<hv.length;i++){
+    if(mask&&!mask[i]){out[i]=NaN;continue;}
+    let v=hv[i];if(!Number.isFinite(v)){out[i]=NaN;continue;}
+    v=clamp(v,0,1);if(V.imgInv)v=1-v;if(gm!==1)v=Math.pow(v,gm);out[i]=v*V.imgDepth;}
+  return out;
+}
+const pipeNote=()=>`${V.imgInv?'inverted · ':''}${V.imgSmooth?'smooth '+V.imgSmooth+' · ':''}${V.imgGamma!==1?'gamma '+V.imgGamma+' · ':''}× depth ${V.imgDepth}`;
+
+// ── BODY_FORGE mesh (format:'body_forge_mesh') — v1 nested [x,y,z] lists, v2 flat lists, rig + clips ──
+// Also reads any mesh JSON whose vertices / colours / faces are flat number lists.
+function triples(a){                          // nested [[x,y,z],…] or flat [x,y,z,x,y,z,…] → nested-like accessor
+  if(!Array.isArray(a)||!a.length)return{n:0,get:()=>[NaN,NaN,NaN]};
+  if(typeof a[0]==='number'||typeof a[0]==='string')return{n:Math.floor(a.length/3),get:i=>[+a[i*3],+a[i*3+1],+a[i*3+2]],flat:true};
+  return{n:a.length,get:i=>{const v=a[i]||[];return[+v[0],+v[1],+v[2]];}};
+}
+function faceList(f){
+  if(!Array.isArray(f)||!f.length)return[];
+  if(typeof f[0]==='number'){const out=[];for(let i=0;i+2<f.length;i+=3)out.push([f[i],f[i+1],f[i+2]]);return out;}
+  return f.filter(Array.isArray);
+}
+function readBodyForge(o,name){
+  const isBF=o.format==='body_forge_mesh';
+  const D=newData('bodyforge',isBF?'BODY_FORGE mesh':'mesh (flat lists)');
+  const VT=triples(o.vertices),CT=triples(o.colors),n=VT.n;D.n=n;
+  const f=()=>new Float64Array(n);
+  const X=f(),Y=f(),Z=f(),R=f(),G=f(),B=f(),L=f(),I=f();
+  let cmax=0;for(let i=0;i<Math.min(CT.n,n);i++){const c=CT.get(i);cmax=Math.max(cmax,c[0]||0,c[1]||0,c[2]||0);}
+  const cs=cmax>1?1/255:1;
+  for(let i=0;i<n;i++){const v=VT.get(i);X[i]=v[0];Y[i]=v[1];Z[i]=v[2];I[i]=i;
+    const c=i<CT.n?CT.get(i):[NaN,NaN,NaN];R[i]=c[0]*cs;G[i]=c[1]*cs;B[i]=c[2]*cs;L[i]=lumOf(R[i],G[i],B[i]);}
+  [['x',X],['y',Y],['z',Z],['r',R],['g',G],['b',B],['lum',L,'brightness'],['index',I,'vertex #']].forEach(([k,v,l])=>addCol(D,k,l||k,v));
+  if(CT.n)D.rgb={r:R,g:G,b:B};
+  const faces=faceList(o.faces);
+  if(faces.length){D.edges=edgesFromFaces(faces,n);D.tris=trisFromFaces(faces,n);}
+  const rig=o.rig&&Array.isArray(o.rig.bones)?o.rig:null;
+  if(rig&&Array.isArray(rig.a)&&rig.a.length>=n){
+    const BA=Float64Array.from(rig.a.slice(0,n)),BB=Float64Array.from((rig.b||rig.a).slice(0,n)),W=Float64Array.from((rig.w||[]).slice(0,n));
+    addCol(D,'boneA',`bone (${rig.bones.map(b=>b.name).join(' / ')})`,BA);addCol(D,'boneB','second bone',BB);addCol(D,'weight','skin weight',W);
+    const clips=o.anims&&typeof o.anims==='object'?Object.keys(o.anims).filter(k=>o.anims[k]&&o.anims[k].rot):[];
+    D.rig={bones:rig.bones,a:BA,b:BB,w:W,anims:o.anims||{},clips,rest:[X.slice(),Y.slice(),Z.slice()]};
+  }
+  D.preset=[{name:'SPACE',axes:[ax('x'),ax('y'),ax('z')],scale:'exact'},
+            CT.n?{name:'COLOUR',axes:[ax('r'),ax('g'),ax('b')],scale:'exact'}:{name:'ORDER',axes:[ax('index'),ax('y'),ax('z')],scale:'fit'},
+            D.rig?{name:'SKIN',axes:[ax('boneA'),ax('y'),ax('weight')],scale:'fit'}:{name:'SIGNAL',axes:[ax('lum'),ax('y'),ax('index')],scale:'fit'}];
+  D.walk='near';
+  const p=o.params||{};
+  D.lines.push(`<b>${isBF?'BODY_FORGE mesh':'mesh'}</b> v${o.version||'?'}${o.preset?' · '+esc(o.preset):''} · read exactly${VT.flat?' (flat lists)':''}`,
+    `${n} vertices · ${faces.length} faces · ${D.edges?D.edges.length/2:0} edges${o.up?' · up '+esc(o.up):''}${o.facing?' · facing '+esc(o.facing):''}`,
+    D.rig?`rig: ${D.rig.bones.length} bones · clips: ${D.rig.clips.join(', ')||'none'} — READ → RIG plays them`:'',
+    Object.keys(p).length?'params: '+Object.entries(p).slice(0,14).map(([k,v])=>`${k} ${v}`).join(' · '):'');
+  return D;
+}
+
+// ── 2-D number grid (goji_memory, HDM-style matrices) → height field ─────────
+function numMatrix(v){
+  if(!Array.isArray(v)||v.length<2)return null;
+  let cols=0;const lim=Math.min(v.length,5000);
+  for(let i=0;i<lim;i++){const r=v[i];if(!Array.isArray(r)||!r.length)return null;if(r.length>cols)cols=r.length;
+    for(let k=0;k<Math.min(r.length,64);k++){const x=r[k];if(x!==null&&typeof x!=='number'&&!(typeof x==='string'&&NUM_RE.test(x.trim())))return null;}}
+  return{rows:v.length,cols};
+}
+function findMatrix(j){
+  let best=null;
+  const consider=(v,path)=>{const m=numMatrix(v);if(m&&m.rows*m.cols>=12&&(!best||m.rows*m.cols>best.rows*best.cols))best={...m,v,path};};
+  consider(j,'$');
+  if(j&&typeof j==='object'&&!Array.isArray(j))for(const k of Object.keys(j)){consider(j[k],k);
+    const c=j[k];if(c&&typeof c==='object'&&!Array.isArray(c))for(const k2 of Object.keys(c))consider(c[k2],k+'.'+k2);}
+  if(!best)return null;
+  best.kind=(best.cols>=2&&best.cols<=7&&best.rows>=4&&best.rows>best.cols*2)?'points':'grid';
+  return best;
+}
+function readMatrix(m,name){
+  const rows=m.rows,cols=m.cols,n=rows*cols,D=newData('grid','number grid');D.n=n;
+  const f=()=>new Float64Array(n);
+  const X=f(),Z=f(),VAL=f(),RW=f(),CL=f(),SL=f();
+  let lo=Infinity,hi=-Infinity;
+  for(let r=0;r<rows;r++){const row=m.v[r]||[];for(let c=0;c<cols;c++){const i=r*cols+c,x=row[c];
+    const v=x===null||x===undefined?NaN:+x;VAL[i]=v;RW[i]=r;CL[i]=c;
+    X[i]=(c/Math.max(1,cols-1)-.5)*10;Z[i]=(r/Math.max(1,rows-1)-.5)*10*rows/cols;
+    if(Number.isFinite(v)){if(v<lo)lo=v;if(v>hi)hi=v;}}}
+  const span=hi-lo,v01=f(),mask=new Uint8Array(n);
+  for(let i=0;i<n;i++){const v=VAL[i];mask[i]=Number.isFinite(v)?1:0;v01[i]=mask[i]?(span>0?(v-lo)/span:0):NaN;}
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c,at=(rr,cc)=>VAL[clamp(rr,0,rows-1)*cols+clamp(cc,0,cols-1)];
+    SL[i]=Math.hypot(at(r,c+1)-at(r,c-1),at(r+1,c)-at(r-1,c))/2;}
+  const Hh=heightPipe(v01,cols,rows,mask);
+  [['x',X,'x (column)'],['height',Hh,'height (value, normalised)'],['z',Z,'z (row)'],['value',VAL,'value (true)'],['row',RW],['col',CL,'column'],['slope',SL,'slope']].forEach(([k,v,l])=>addCol(D,k,l||k,v));
+  const idx=new Int32Array(n);for(let i=0;i<n;i++)idx[i]=i;D.grid={w:cols,h:rows,idx};
+  const e=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const a=r*cols+c;if(c+1<cols)e.push(a,a+1);if(r+1<rows)e.push(a,a+cols);}
+  D.edges=new Uint32Array(e);D.tris=trisFromGrid(cols,rows,idx);
+  D.preset=[{name:'FIELD',axes:[ax('x'),ax('height'),ax('z')],scale:'exact'},
+            {name:'VALUE',axes:[ax('col'),ax('value'),ax('row')],scale:'fit'},
+            {name:'SIGNAL',axes:[ax('value'),ax('slope'),ax('row')],scale:'fit'}];
+  D.walk='snake';
+  D.lines.push(`<b>Number grid</b> at ${esc(m.path)} · ${rows} rows × ${cols} columns = ${n} cells`,
+    span>0?`values ${fmt(lo)} → ${fmt(hi)} · height ${pipeNote()}`:`every value is ${fmt(lo)} — the field is flat until the file changes`);
+  return D;
+}
+
+// ── point lists [[x,y,z(,r,g,b,…)],…] (pointcloud.json and friends) ─────────
+function readPointList(m,name,o){
+  const n=m.rows,k=m.cols,D=newData('points','point list');D.n=n;
+  const colN=j=>{const v=new Float64Array(n);for(let i=0;i<n;i++){const r=m.v[i]||[],x=r[j];v[i]=x===null||x===undefined?NaN:+x;}return v;};
+  const X=colN(0),Y=colN(1),Z=k>=3?colN(2):new Float64Array(n);
+  addCol(D,'x','x',X);addCol(D,'y','y',Y);addCol(D,'z',k>=3?'z':'z (none in file)',Z);
+  let rgb=false;
+  if(k>=6){const c=[colN(3),colN(4),colN(5)];let mx=0,ok=true;
+    for(const a of c)for(const v of a){if(!Number.isFinite(v)||v<0||v>255){ok=false;break;}if(v>mx)mx=v;}
+    if(ok){const sc=mx>1?1/255:1;const[r,g,b]=c.map(a=>a.map(v=>v*sc));addCol(D,'r','r',r);addCol(D,'g','g',g);addCol(D,'b','b',b);D.rgb={r,g,b};rgb=true;}}
+  for(let j=rgb?6:3;j<k;j++)addCol(D,'c'+j,`column ${j}`,colN(j));
+  const I=new Float64Array(n),RAD=new Float64Array(n),ANG=new Float64Array(n);
+  for(let i=0;i<n;i++){I[i]=i;RAD[i]=Math.hypot(X[i],Y[i],Z[i]);ANG[i]=Math.atan2(Y[i],X[i])*180/Math.PI;}
+  addCol(D,'index','point #',I);addCol(D,'radius','distance from origin',RAD);addCol(D,'angle','angle in x-y (°)',ANG);
+  D.preset=[{name:'SPACE',axes:[ax('x'),ax('y'),ax('z')],scale:'exact'},
+            rgb?{name:'COLOUR',axes:[ax('r'),ax('g'),ax('b')],scale:'exact'}:{name:'POLAR',axes:[ax('angle'),ax('radius'),ax('index')],scale:'fit'},
+            {name:'ORDER',axes:[ax('index'),ax('radius'),ax('angle')],scale:'fit'}];
+  D.walk='file';
+  D.lines.push(`<b>Point list</b> at ${esc(m.path)}${o&&o.type?' · type '+esc(o.type):''} · ${n} points × ${k} numbers`,
+    `read as x, y${k>=3?', z':''}${rgb?' + colour (r, g, b)':''}${k>(rgb?6:3)?` + ${k-(rgb?6:3)} extra columns`:''}`);
+  return D;
+}
+
+// ── text (HTML pages, code, logs, anything that isn't data) → one record per line ──
+function readLines(text,name,why){
+  const all=text.split(/\r?\n/),N=all.length,MAX=20000,step=Math.max(1,N/MAX),n=Math.min(N,MAX);
+  const D=newData('text',/^\s*<(!doctype|html)/i.test(text)?'HTML page (as text)':'text (as lines)');D.n=n;
+  const f=()=>new Float64Array(n);
+  const LN=f(),LEN=f(),IND=f(),WD=f(),DG=f(),SY=f(),UP=f(),MC=f(),DEP=f();
+  let depth=0,di=0;
+  for(let li=0;li<N&&di<n;li++){
+    const l=all[li],opens=(l.match(/[{[(]|<[A-Za-z]/g)||[]).length,closes=(l.match(/[}\])]|<\/|\/>/g)||[]).length;
+    const d0=depth;depth+=opens-closes;
+    if(Math.floor(di*step)!==li)continue;
+    const t=l.length||1;let dg=0,sy=0,up=0,sum=0;
+    for(let k=0;k<l.length;k++){const c=l.charCodeAt(k);sum+=c;if(c>=48&&c<=57)dg++;else if(c>=65&&c<=90)up++;else if(c>32&&c<127&&!(c>=97&&c<=122))sy++;}
+    LN[di]=li+1;LEN[di]=l.length;IND[di]=l.length-l.replace(/^\s+/,'').length;WD[di]=(l.match(/[A-Za-z]+/g)||[]).length;
+    DG[di]=dg/t;SY[di]=sy/t;UP[di]=up/t;MC[di]=l.length?sum/l.length:0;DEP[di]=Math.min(d0,depth);di++;
+  }
+  [['line',LN,'line #'],['length',LEN,'characters'],['indent',IND],['depth',DEP,'nesting depth'],['words',WD],
+   ['digits',DG,'digit share'],['symbols',SY,'symbol share'],['upper',UP,'capitals share'],['meanChar',MC,'mean char code']].forEach(([k,v,l])=>addCol(D,k,l||k,v));
+  D.preset=[{name:'SHAPE',axes:[ax('line'),ax('depth'),ax('length')],scale:'fit'},
+            {name:'TEXTURE',axes:[ax('digits'),ax('symbols'),ax('upper')],scale:'exact'},
+            {name:'LAYOUT',axes:[ax('indent'),ax('words'),ax('meanChar')],scale:'fit'}];
+  const title=(text.match(/<title>([^<]{1,80})<\/title>/i)||[])[1];
+  D.lines.push(`<b>${D.title}</b>${title?' · “'+esc(title.trim())+'”':''} · ${N} lines${N>n?` (every ${step.toFixed(1)}th drawn)`:''}`,
+    why?esc(why):'not a data file, so each line is a record: length, nesting depth, indent and what it is made of');
+  return D;
+}
+
+// ── raw bytes (PDF, ZIP, video, unknown) → byte-trigram cube ─────────────────
+const MAGIC=[[/^%PDF/,'PDF'],[/^PK\x03\x04/,'ZIP archive'],[/^\x7fELF/,'program'],[/^....ftyp(qt|isom|mp4|M4V|avc|3gp)/,'video'],[/^....ftypM4A/,'audio (m4a)'],
+  [/^RIFF....WAVE/,'WAV audio'],[/^ID3/,'MP3 audio'],[/^OggS/,'Ogg audio'],[/^fLaC/,'FLAC audio'],[/^\x1f\x8b/,'gzip'],[/^SQLite/,'SQLite database']];
+function guessKind(buf){const head=String.fromCharCode(...buf.subarray(0,16));for(const[re,k]of MAGIC)if(re.test(head))return k;return'binary';}
+function readBytes(buf,name,why){
+  const N=buf.length,MAX=60000,n=Math.max(1,Math.min(MAX,N-2)),step=Math.max(1,(N-2)/n);
+  const kind=guessKind(buf),D=newData('bytes',kind+' (raw bytes)');D.n=n;
+  const f=()=>new Float64Array(n),OFF=f(),B0=f(),B1=f(),B2=f(),ENT=f();
+  const BLK=1024,ent=new Float64Array(Math.ceil(N/BLK)),hist=new Uint32Array(256);
+  for(let b=0;b<ent.length;b++){hist.fill(0);const s0=b*BLK,s1=Math.min(N,s0+BLK);for(let i=s0;i<s1;i++)hist[buf[i]]++;
+    let e=0;const t=s1-s0;for(let k=0;k<256;k++)if(hist[k]){const p=hist[k]/t;e-=p*Math.log2(p);}ent[b]=e;}
+  for(let i=0;i<n;i++){const o=Math.min(N-3,Math.floor(i*step));OFF[i]=o;B0[i]=buf[o];B1[i]=buf[o+1];B2[i]=buf[o+2];ENT[i]=ent[Math.floor(o/BLK)];}
+  [['byte0',B0,'byte'],['byte1',B1,'next byte'],['byte2',B2,'byte after'],['offset',OFF,'position in file'],['entropy',ENT,'local entropy (bits)']].forEach(([k,v,l])=>addCol(D,k,l,v));
+  D.preset=[{name:'BYTE CUBE',axes:[ax('byte0'),ax('byte1'),ax('byte2')],scale:'exact'},
+            {name:'FLOW',axes:[ax('offset'),ax('entropy'),ax('byte0')],scale:'fit'},
+            {name:'SIGNAL',axes:[ax('entropy'),ax('byte0'),ax('offset')],scale:'fit'}];
+  D.lines.push(`<b>${kind}</b> · ${(N/1024).toFixed(1)} KB · ${n} byte triplets${step>1?` (every ${step.toFixed(1)} bytes)`:''}`,
+    why?esc(why):'each point is three bytes in a row — text, pictures, compressed data and code each make their own shape');
+  return D;
+}
+
+// ── audio (wav / mp3 / m4a / ogg — whatever the phone can decode) → loudness frames ──
+async function decodeAudio(buf){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('no audio decoder here');
+  const ac=new AC();
+  try{
+    const ab=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);
+    return await new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,e=>rej(e||new Error('could not decode audio')));if(p&&p.then)p.then(res,rej);});
+  }finally{try{ac.close&&ac.close();}catch(_){}}
+}
+function readAudio(ab,name){
+  const ch=ab.numberOfChannels,L=ab.getChannelData(0),R=ch>1?ab.getChannelData(1):L,N=L.length,sr=ab.sampleRate;
+  const n=Math.max(2,Math.min(6000,Math.floor(N/64))),hop=N/n,D=newData('audio','audio');D.n=n;
+  const f=()=>new Float64Array(n),T=f(),RMS=f(),PK=f(),ZC=f(),RL=f(),RR=f(),SIDE=f(),BR=f();
+  for(let i=0;i<n;i++){const s0=Math.floor(i*hop),s1=Math.min(N,Math.floor((i+1)*hop));
+    let ss=0,pk=0,zc=0,sl=0,sr2=0,sd=0,df=0;
+    for(let k=s0;k<s1;k++){const a=L[k],b=R[k],m=(a+b)/2;ss+=m*m;sl+=a*a;sr2+=b*b;sd+=((a-b)/2)**2;if(Math.abs(m)>pk)pk=Math.abs(m);
+      if(k>s0){const pm=(L[k-1]+R[k-1])/2;if((pm<0)!==(m<0))zc++;df+=(m-pm)**2;}}
+    const c=Math.max(1,s1-s0);T[i]=s0/sr;RMS[i]=Math.sqrt(ss/c);PK[i]=pk;ZC[i]=zc/c*sr/2;RL[i]=Math.sqrt(sl/c);RR[i]=Math.sqrt(sr2/c);SIDE[i]=Math.sqrt(sd/c);
+    BR[i]=ss>0?Math.sqrt(df/ss):0;}
+  [['t',T,'time (s)'],['rms',RMS,'loudness (rms)'],['peak',PK],['zcr',ZC,'zero-cross pitch (Hz)'],['bright',BR,'brightness'],
+   ['left',RL,'left rms'],['right',RR,'right rms'],['side',SIDE,'stereo width']].forEach(([k,v,l])=>addCol(D,k,l||k,v));
+  D.preset=[{name:'WAVE',axes:[ax('t'),ax('rms'),ax('zcr')],scale:'fit'},
+            {name:'STEREO',axes:[ax('left'),ax('side'),ax('right')],scale:'exact'},
+            {name:'TIMBRE',axes:[ax('bright'),ax('peak'),ax('zcr')],scale:'fit'}];
+  D.lines.push(`<b>Audio</b> · ${(N/sr).toFixed(2)} s · ${sr} Hz · ${ch} channel${ch>1?'s':''} · ${n} frames`);
+  return D;
+}
+
+// ── dispatcher ───────────────────────────────────────────────────────────────
+let RAW=null,ROOTS=[];
+function readText(text,name){
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  if(/^\s*(#.*\n\s*)*(v|o|g|mtllib)\s/m.test(text.slice(0,2000))&&/\nv\s+-?[\d.]/.test('\n'+text.slice(0,5000))&&!/^\s*[\[{]/.test(text))return readOBJ(text,name);
+  const del=looksCSV(text);if(del)return readCSV(text,name,del);
+  RAW=null;ROOTS=[];
+  // web pages, SVG, XML: not data — read as lines rather than forcing a broken JSON repair
+  if(/^\s*<(!doctype|html|head|body|svg|\?xml|div|script|style)/i.test(text.slice(0,600)))return readLines(text,name);
+  let parsed;
+  try{parsed=parseLoose(text);}catch(err){return readLines(text,name,'not JSON ('+err.message+') — read as text lines');}
+  const junk=parsed.notes.map(n=>n.match(/(\d+) concatenated.*?(\d+) unparseable/)).find(Boolean);
+  if(junk&&+junk[2]>+junk[1])return readLines(text,name,'mostly not JSON — read as text lines');
+  const j=parsed.value;
+  let D=null;
+  if(j&&typeof j==='object'&&!Array.isArray(j)){
+    const flatV=Array.isArray(j.vertices)&&j.vertices.length&&typeof j.vertices[0]==='number';
+    if(j.format==='body_forge_mesh'||(flatV&&Array.isArray(j.faces)))D=readBodyForge(j,name);
+    else if(j.format==='constellation_mesh'||(Array.isArray(j.vertices)&&Array.isArray(j.faces)))D=readConstellation(j,name);
+    else if(j.exportMeta&&Array.isArray(j.vertexDataMatrix))D=readODMTelemetry(j,name);
+    else if(j.format==='odm-project')D=readODMProject(j,name);
+  }
+  if(!D){const m=findMatrix(j);if(m)D=m.kind==='grid'?readMatrix(m,name):readPointList(m,name,j&&typeof j==='object'&&!Array.isArray(j)?j:null);}
+  if(!D){RAW=j;ROOTS=findRootCandidates(j);D=readGenericJSON(j,name,ROOTS[0]);D.roots=ROOTS;}
+  if(parsed.notes.length)D.lines.push('repaired: '+parsed.notes.join(', '));
+  return D;
+}
+
+function decodeBytes(b){
+  if(b[0]===0xFF&&b[1]===0xFE)return new TextDecoder('utf-16le').decode(b.subarray(2));
+  if(b[0]===0xFE&&b[1]===0xFF)return new TextDecoder('utf-16be').decode(b.subarray(2));
+  return new TextDecoder('utf-8').decode(b);
+}
+async function readFile(file){
+  const buf=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(new Uint8Array(r.result));r.onerror=()=>rej(r.error||new Error('read failed'));r.readAsArrayBuffer(file);});
+  if(buf[0]===0x1f&&buf[1]===0x8b){
+    if(typeof DecompressionStream==='undefined')throw new Error('gzip file, but this browser cannot unzip it');
+    const st=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const un=new Uint8Array(await new Response(st).arrayBuffer());
+    return looksBinary(un)?{bytes:un,why:'unzipped, but the contents are binary'}:{text:decodeBytes(un)};
+  }
+  const tag=String.fromCharCode(...buf.subarray(4,12));
+  const isImg=(buf[0]===0x89&&buf[1]===0x50)||(buf[0]===0xFF&&buf[1]===0xD8)||(buf[0]===0x47&&buf[1]===0x49&&buf[2]===0x46)||
+    (String.fromCharCode(...buf.subarray(0,4))==='RIFF'&&String.fromCharCode(...buf.subarray(8,12))==='WEBP')||
+    /^ftyp(heic|heix|mif1|msf1|avif)/.test(tag)||/^image\//.test(file.type||'');
+  if(isImg){
+    try{return{img:await decodeImage(new Blob([buf],{type:file.type||''}))};}
+    catch(err){return{bytes:buf,why:'this phone could not decode the picture ('+err.message+') — showing its raw bytes'};}
+  }
+  const kind=guessKind(buf);
+  if(/audio/i.test(kind)||/^(audio|video)\//.test(file.type||'')||kind==='video'){
+    try{return{audio:await decodeAudio(buf)};}
+    catch(err){return{bytes:buf,why:'audio could not be decoded here ('+String(err&&err.message||err)+') — showing raw bytes'};}
+  }
+  if(looksBinary(buf))return{bytes:buf};
+  return{text:decodeBytes(buf)};
+}
+function looksBinary(b){                      // NULs / control bytes in the first 64 KB → not text
+  if((b[0]===0xFF&&b[1]===0xFE)||(b[0]===0xFE&&b[1]===0xFF))return false;
+  const n=Math.min(b.length,65536);let bad=0;
+  for(let i=0;i<n;i++){const c=b[i];if(c===0||(c<32&&c!==9&&c!==10&&c!==13&&c!==12&&c!==27))bad++;}
+  return n>0&&bad/n>.01;
+}
+
+const ANIM={clip:'',t:0,last:0,acc:0};
+function rotM(rx,ry,rz){                      // Ry · Rz · Rx, degrees → 3×3 row-major
+  const d=Math.PI/180,cx=Math.cos(rx*d),sx=Math.sin(rx*d),cy=Math.cos(ry*d),sy=Math.sin(ry*d),cz=Math.cos(rz*d),sz=Math.sin(rz*d);
+  const X=[1,0,0,0,cx,-sx,0,sx,cx],Y=[cy,0,sy,0,1,0,-sy,0,cy],Z=[cz,-sz,0,sz,cz,0,0,0,1];
+  return mul3(Y,mul3(Z,X));
+}
+function mul3(a,b){const o=new Array(9);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o;}
+const app3=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+function keyAt(arr,f,K){if(!Array.isArray(arr)||!arr.length)return[0,0,0];const k0=Math.floor(f)%K,k1=(k0+1)%K,u=f-Math.floor(f),a=arr[k0]||[0,0,0],b=arr[k1]||a;
+  return[0,1,2].map(j=>(+a[j]||0)+((+b[j]||0)-(+a[j]||0))*u);}
+function boneWorld(rig,clip,t){
+  const A=rig.anims[clip],bones=rig.bones,K=Math.max(1,A.keys||(A.root?A.root.length:1));
+  const f=(((t/(A.dur||1))%1)+1)%1*K,W=[];
+  for(let bi=0;bi<bones.length;bi++){const b=bones[bi],p=b.pivot||[0,0,0];
+    const r=keyAt(A.rot&&A.rot[b.name],f,K),R=rotM(r[0],r[1],r[2]),Rp=app3(R,p);
+    let t3=[p[0]-Rp[0],p[1]-Rp[1],p[2]-Rp[2]];
+    if(b.parent<0&&A.root){const rt=keyAt(A.root,f,K);t3=[t3[0]+rt[0],t3[1]+rt[1],t3[2]+rt[2]];}
+    if(b.parent>=0&&W[b.parent]){const P=W[b.parent],tt=app3(P.R,t3);W[bi]={R:mul3(P.R,R),t:[tt[0]+P.t[0],tt[1]+P.t[1],tt[2]+P.t[2]]};}
+    else W[bi]={R,t:t3};}
+  return W;
+}
+function poseRig(t){
+  const rig=D&&D.rig;if(!rig)return;
+  const[rx,ry,rz]=rig.rest,X=D.cols.get('x').vals,Y=D.cols.get('y').vals,Z=D.cols.get('z').vals;
+  if(!ANIM.clip){X.set(rx);Y.set(ry);Z.set(rz);return;}
+  const W=boneWorld(rig,ANIM.clip,t),n=D.n;
+  for(let i=0;i<n;i++){const v=[rx[i],ry[i],rz[i]],A=W[rig.a[i]]||W[0],B=W[rig.b[i]]||A,w=rig.w[i]||0;
+    const pa=app3(A.R,v),pb=app3(B.R,v);
+    X[i]=(1-w)*(pa[0]+A.t[0])+w*(pb[0]+B.t[0]);Y[i]=(1-w)*(pa[1]+A.t[1])+w*(pb[1]+B.t[1]);Z[i]=(1-w)*(pa[2]+A.t[2])+w*(pb[2]+B.t[2]);}
+}
+
+function computeOrder(mode){
+  const n=D.n;let o=new Int32Array(n);for(let i=0;i<n;i++)o[i]=i;
+  if(mode==='snake'&&D.grid){
+    const{w,h,idx}=D.grid,a=[];
+    for(let y=0;y<h;y++)for(let k=0;k<w;k++){const x=y%2?w-1-k:k,i=idx[y*w+x];if(i>=0)a.push(i);}
+    if(a.length===n)o=Int32Array.from(a);
+  }else if(mode==='near'){
+    const P=POS[0],CS=Math.max(.05,2*H/Math.cbrt(Math.max(n,1))),cells=new Map();
+    const key=(x,y,z)=>((x+512)*1024+(y+512))*1024+(z+512);
+    const cell=v=>Math.floor(v/CS);
+    for(let i=0;i<n;i++){if(!Number.isFinite(P[i*3]))continue;const k=key(cell(P[i*3]),cell(P[i*3+1]),cell(P[i*3+2]));
+      let a=cells.get(k);if(!a){a=[];cells.set(k,a);}a.push(i);}
+    const used=new Uint8Array(n),out=[];let cur=-1;
+    const maxR=Math.ceil(4*H/CS)+2;
+    for(let s=0;s<n;s++){
+      let best=-1;
+      if(cur<0){for(let i=0;i<n;i++)if(!used[i]&&Number.isFinite(P[i*3])){best=i;break;}}
+      else{
+        const cx=cell(P[cur*3]),cy=cell(P[cur*3+1]),cz=cell(P[cur*3+2]);let bd=Infinity;
+        for(let r=0;r<=maxR;r++){
+          for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){
+            if(Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))!==r)continue;
+            const a=cells.get(key(cx+dx,cy+dy,cz+dz));if(!a)continue;
+            for(let j=a.length-1;j>=0;j--){const i=a[j];if(used[i]){a[j]=a[a.length-1];a.pop();continue;}
+              const d=(P[i*3]-P[cur*3])**2+(P[i*3+1]-P[cur*3+1])**2+(P[i*3+2]-P[cur*3+2])**2;if(d<bd){bd=d;best=i;}}
+          }
+          if(best>=0&&Math.sqrt(bd)<=r*CS)break;
+        }
+      }
+      if(best<0)break;used[best]=1;out.push(best);cur=best;
+    }
+    for(let i=0;i<n;i++)if(!used[i])out.push(i);           // records without a pen-1 position keep file order at the end
+    o=Int32Array.from(out);
+  }
+  ORDER=o;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  FILE MODE — anything that isn't a visit log, read by TRI-VECTOR's readers
+//  and drawn as a shape: lit surface / wire / points, ▶ traces the records.
+// ═══════════════════════════════════════════════════════════════════════════
+const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const fmt=v=>!Number.isFinite(v)?'—':(v!==0&&(Math.abs(v)>=1e5||Math.abs(v)<1e-3))?v.toExponential(2):(+v.toPrecision(4)).toString();
+let D=null,NAME='',MODE='visits',IMG=null,REREAD=null;
+let POS=[null],ORDER=null;const H=5;
+const PEN1={axes:[null,null,null],scale:'exact'};
+let FSC=null;
+const F={i:0,acc:0,playing:false};
+const bFS=Buf(),bFW=Buf(),bFP=Buf(),bFT=Buf(),bFH=Buf();
+
+function computeShape(frozen){
+  const n=D.n,out=new Float32Array(n*3).fill(NaN);
+  const cols=PEN1.axes.map(a=>a&&D.cols.get(a.k)?D.cols.get(a.k).vals:null);
+  const neg=PEN1.axes.map(a=>a?(a.neg?-1:1)*(a.mul||1):1),own=PEN1.axes.map(a=>!!(a&&a.own));
+  let mid,sc;
+  if(frozen&&FSC){mid=FSC.mid;sc=FSC.sc;}
+  else{
+    const mn=[0,0,0],mx=[0,0,0];
+    cols.forEach((c,j)=>{if(!c)return;let a=Infinity,b=-Infinity;for(let i=0;i<n;i++){const v=c[i]*neg[j];if(v<a)a=v;if(v>b)b=v;}if(a===Infinity){a=b=0;}mn[j]=a;mx[j]=b;});
+    mid=[0,1,2].map(j=>(mn[j]+mx[j])/2);const span=[0,1,2].map(j=>mx[j]-mn[j]);
+    const big=Math.max(...span.filter((s,j)=>cols[j]&&!own[j]),0)||1;
+    sc=[0,1,2].map(j=>PEN1.scale==='exact'&&!own[j]?2*H/big:(span[j]>0?2*H/span[j]:0));
+    FSC={mid,sc};
+  }
+  for(let i=0;i<n;i++){let ok=true;const p=[0,0,0];
+    for(let j=0;j<3;j++){const c=cols[j];if(!c)continue;const v=c[i]*neg[j];if(!Number.isFinite(v)){ok=false;break;}p[j]=(v-mid[j])*sc[j];}
+    if(!ok)continue;out[i*3]=p[0];out[i*3+1]=p[1];out[i*3+2]=p[2];}
+  POS=[out];
+}
+const FP=()=>POS[0];
+function shapeRGB(i,ylo,ys){
+  if(V.fcol==='file'&&D.rgb&&Number.isFinite(D.rgb.r[i]))return[D.rgb.r[i]*255,D.rgb.g[i]*255,D.rgb.b[i]*255];
+  const y=FP()[i*3+1],t=ys>0?(y-ylo)/ys:.5,o=[0,0,0];ramp(.15+t*.85,o,0);return[o[0]*255,o[1]*255,o[2]*255];
+}
+function buildShape(){
+  if(!D){bFS.n=bFW.n=bFP.n=0;return;}
+  const P=FP(),n=D.n,ok=i=>Number.isFinite(P[i*3])&&Number.isFinite(P[i*3+1])&&Number.isFinite(P[i*3+2]);
+  let ylo=Infinity,yhi=-Infinity;for(let i=0;i<n;i++)if(ok(i)){const y=P[i*3+1];if(y<ylo)ylo=y;if(y>yhi)yhi=y;}
+  const ys=yhi-ylo,cache=new Map(),col=i=>{let c=cache.get(i);if(!c){c=shapeRGB(i,ylo,ys);cache.set(i,c);}return c;};
+  // points
+  const pts=new Float32Array(n*7);let o=0,c=0;
+  for(let i=0;i<n;i++){if(!ok(i))continue;o=put(pts,o,P[i*3],P[i*3+1],P[i*3+2],col(i),.9);c++;}
+  upload(bFP,pts.subarray(0,o),c);
+  // wire from mesh edges / grid links
+  if(D.edges){const E=D.edges,w=new Float32Array(E.length*7);o=0;c=0;
+    for(let k=0;k<E.length;k+=2){const a=E[k],b=E[k+1];if(!ok(a)||!ok(b))continue;o=put(w,o,P[a*3],P[a*3+1],P[a*3+2],col(a),.55);o=put(w,o,P[b*3],P[b*3+1],P[b*3+2],col(b),.55);c+=2;}
+    upload(bFW,w.subarray(0,o),c);}else bFW.n=0;
+  // lit surface (TRI-VECTOR area-weighted normals)
+  bFS.n=0;
+  if(D.tris){const T=D.tris,N=new Float32Array(n*3);let nt=0;
+    for(let k=0;k<T.length;k+=3){const a=T[k],b=T[k+1],cc=T[k+2];if(!ok(a)||!ok(b)||!ok(cc))continue;nt++;
+      const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[cc*3]-P[a*3],vy=P[cc*3+1]-P[a*3+1],vz=P[cc*3+2]-P[a*3+2];
+      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const i of[a,b,cc]){N[i*3]+=nx;N[i*3+1]+=ny;N[i*3+2]+=nz;}}
+    if(nt){const out=new Float32Array(nt*30);o=0;
+      for(let k=0;k<T.length;k+=3){const a=T[k],b=T[k+1],cc=T[k+2];if(!ok(a)||!ok(b)||!ok(cc))continue;
+        for(const i of[a,b,cc]){const q=col(i);out[o]=P[i*3];out[o+1]=P[i*3+1];out[o+2]=P[i*3+2];out[o+3]=q[0]/255;out[o+4]=q[1]/255;out[o+5]=q[2]/255;out[o+6]=1;
+          out[o+7]=N[i*3];out[o+8]=N[i*3+1];out[o+9]=N[i*3+2];o+=10;}}
+      upload(bFS,out,nt*3);}}
+  rebuildTrace();dirty=true;
+}
+// ▶ trace: walk the records in order, one segment per step
+function rebuildTrace(){
+  if(!D||!ORDER){bFT.n=bFH.n=0;return;}
+  const P=FP(),m=Math.max(0,Math.min(F.i,ORDER.length)),arr=new Float32Array(Math.max(1,m)*14),fg=[233,184,90];let o=0,c=0;
+  for(let s=1;s<m;s++){const a=ORDER[s-1],b=ORDER[s];if(!Number.isFinite(P[a*3])||!Number.isFinite(P[b*3]))continue;
+    o=put(arr,o,P[a*3],P[a*3+1],P[a*3+2],fg,.8);o=put(arr,o,P[b*3],P[b*3+1],P[b*3+2],fg,.8);c+=2;}
+  upload(bFT,arr.subarray(0,o),c);
+  const h=new Float32Array(7);let hc=0;
+  if(m>0){const i=ORDER[m-1];if(Number.isFinite(P[i*3])){put(h,0,P[i*3],P[i*3+1],P[i*3+2],[247,234,214],1);hc=1;}}
+  upload(bFH,h,hc);dirty=true;
+}
+function stepTrace(dt){
+  if(MODE!=='file'||!F.playing||!D)return;
+  F.acc+=D.n*dt/(V.dur*1000);const k=Math.floor(F.acc);if(k<1)return;F.acc-=k;
+  F.i=Math.min(D.n,F.i+k);rebuildTrace();syncFilePlay();
+  if(F.i>=D.n){if(V.loop){F.i=0;}else F.playing=false;syncFilePlay();}
+}
+function syncFilePlay(){
+  if(MODE!=='file')return;
+  $('playBtn').textContent=F.playing?'❚❚':'▶';
+  $('scrub').value=D&&D.n?Math.round(F.i/D.n*1000):0;
+  $('tcode').textContent=D?`${F.i} / ${D.n}`:'—';
+  $('hTaps').textContent=D?`${F.i}/${D.n}`:'0';$('hTime').textContent=ANIM.clip?ANIM.clip.toUpperCase():'—';
+}
+// BODY_FORGE clips: picked clip plays until REST
+function stepAnim(now){
+  if(MODE!=='file'||!ANIM.clip||!D||!D.rig){ANIM.last=now;return;}
+  const dt=Math.min(.1,(now-ANIM.last)/1000);ANIM.last=now;ANIM.t+=dt*V.animSpeed;ANIM.acc+=dt;
+  if(ANIM.acc<1/30)return;ANIM.acc=0;
+  poseRig(ANIM.t);computeShape(true);buildShape();
+}
+function setClip(c){
+  ANIM.clip=c||'';ANIM.t=0;ANIM.last=performance.now();
+  if(!D||!D.rig)return;
+  poseRig(0);computeShape(!!ANIM.clip);buildShape();syncRigUI();syncFilePlay();
+  setStatus(ANIM.clip?`PLAYING ${ANIM.clip.toUpperCase()}`:'REST POSE');
+}
+function syncRigUI(){
+  const box=$('rigSec'),rig=D&&D.rig;box.style.display=rig&&rig.clips.length?'flex':'none';if(!rig)return;
+  const row=$('rigClips');
+  if(row.dataset.src!==NAME){row.innerHTML='';['',...rig.clips].forEach(c=>{const b=document.createElement('button');b.className='tbtn';b.dataset.clip=c;b.textContent=c?c.toUpperCase():'REST';
+    b.addEventListener('click',()=>setClip(c));row.appendChild(b);});row.dataset.src=NAME;}
+  row.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('on',b.dataset.clip===ANIM.clip));
+}
+function buildAxisUI(){
+  if(!D)return;
+  const opts='<option value="">— none</option>'+D.keys.map(k=>`<option value="${esc(k)}">${esc(D.cols.get(k).label)}</option>`).join('');
+  ['axX','axY','axZ'].forEach((id,j)=>{const s=$(id);s.innerHTML=opts;s.value=PEN1.axes[j]?PEN1.axes[j].k:'';});
+  $('scExact').classList.toggle('on',PEN1.scale==='exact');$('scFit').classList.toggle('on',PEN1.scale==='fit');
+  $('presetRow').innerHTML='';
+  (D.preset||[]).forEach(p=>{if(!p.axes.some(Boolean))return;const b=document.createElement('button');b.className='tbtn';b.textContent=p.name;
+    b.addEventListener('click',()=>{PEN1.axes=p.axes.map(a=>a?Object.assign({},a):null);PEN1.scale=p.scale;shapeChanged(true);});$('presetRow').appendChild(b);});
+}
+function writeNote(){
+  const ax=PEN1.axes.map(a=>a&&D.cols.get(a.k)?esc(D.cols.get(a.k).label):'—').join(' · ');
+  $('fmtNote').innerHTML=[`<b>${esc(NAME)}</b>`,...D.lines.filter(Boolean),`drawn: X ${ax.split(' · ')[0]} · Y ${ax.split(' · ')[1]} · Z ${ax.split(' · ')[2]} <i>(${PEN1.scale})</i>`].join('<br>');
+}
+function shapeChanged(refit){
+  computeShape();computeOrder($('walkSel').value||D.walk);F.i=Math.min(F.i,D.n);
+  buildShape();buildAxisUI();writeNote();if(refit)fitShape();
+}
+function fitShape(){
+  if(!D)return;const P=FP(),mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<D.n;i++){const x=P[i*3];if(!Number.isFinite(x))continue;for(let j=0;j<3;j++){const v=P[i*3+j];if(v<mn[j])mn[j]=v;if(v>mx[j])mx[j]=v;}}
+  if(!(mx[0]>=mn[0])){mn.fill(-H);mx.fill(H);}
+  cam.tx=(mn[0]+mx[0])/2;cam.ty=(mn[1]+mx[1])/2;cam.tz=(mn[2]+mx[2])/2;cam.vYaw=cam.vPitch=cam.vRoll=0;
+  const rad=Math.max(.5,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2);
+  const vh=cam.fov*Math.PI/360,hh=Math.atan(Math.tan(vh)*freeW()/Math.max(innerHeight-62,1));
+  cam.radius=crad(rad/Math.sin(Math.min(vh,hh))*1.05);camMoved();
+}
+function setMode(m){
+  MODE=m;
+  $('visSec').style.display=m==='visits'?'flex':'none';$('fileSec').style.display=m==='file'?'flex':'none';
+  $('lVis').textContent=m==='file'?'RECS':'VISITS';$('lTools').textContent=m==='file'?'FIELDS':'TOOLS';$('lTaps').textContent=m==='file'?'STEP':'TAPS';
+  $('lTime').textContent=m==='file'?'CLIP':'TIME';
+  if(m==='file'){S.playing=false;if(V.nav==='walk')setNav('orbit');}else{F.playing=false;ANIM.clip='';}
+  dirty=true;
+}
+function setData(d,keepAxes){
+  const prev=keepAxes?{axes:PEN1.axes.map(a=>a?Object.assign({},a):null),scale:PEN1.scale}:null;
+  D=d;ANIM.clip='';F.i=0;F.acc=0;F.playing=false;FSC=null;
+  const p0=(d.preset||[]).find(p=>p.axes.some(Boolean))||{axes:[null,null,null],scale:'fit'};
+  PEN1.axes=p0.axes.map(a=>a?Object.assign({},a):null);PEN1.scale=p0.scale;
+  if(prev&&prev.axes.every(a=>!a||d.cols.has(a.k))){PEN1.axes=prev.axes;PEN1.scale=prev.scale;}
+  setMode('file');
+  $('walkSel').querySelector('[value=snake]').disabled=!d.grid;$('walkSel').value=d.walk;
+  computeShape();computeOrder(d.walk);buildShape();buildAxisUI();writeNote();
+  if(!keepAxes)$('rigClips').dataset.src='';syncRigUI();
+  $('rootRow').style.display=d.roots?'flex':'none';
+  if(d.roots){const rs=$('rootSel');if(rs.dataset.src!==NAME){rs.innerHTML='';d.roots.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.label;rs.appendChild(o);});rs.dataset.src=NAME;}}
+  $('imgSec').style.display=IMG||d.kind==='grid'?'flex':'none';
+  S.src='file · '+NAME;$('hSrc').textContent=d.title.toUpperCase();$('hVis').textContent=d.n;$('hTools').textContent=d.keys.length;
+  $('srcNote').innerHTML=`Source: <b>${esc(NAME)}</b> · read as <b>${esc(d.title)}</b> · ${d.n} records.`;
+  $('welcome').style.display='none';
+  if(!keepAxes)fitShape();
+  syncFilePlay();
+  let drawable=0;const P=FP();for(let i=0;i<d.n;i++)if(Number.isFinite(P[i*3])){drawable=1;break;}
+  if(!drawable)setStatus(`READ ${NAME} · ${d.n} RECORDS BUT NONE HAVE A POSITION — PICK X / Y / Z IN DATA`,true);
+  else setStatus(`READ ${NAME} · ${d.title} · ${d.n} RECORDS`+(glOK()?'':' · 2D DRAWING ('+GFX_ERR+')'));
+}
+function loadImage(img,name,keep){
+  let d;try{d=readImage(img,name);}catch(err){setStatus('COULD NOT READ IMAGE: '+err.message,true);return;}
+  IMG={img,name};REREAD=()=>loadImage(img,name,true);NAME=name;setData(d,keep);
+}
+function useData(d,name,keep){IMG=null;NAME=name;setData(d,keep);}
+async function loadTextAny(text,name){
+  if(!text||!text.trim()){setStatus('EMPTY FILE: '+name,true);return;}
+  const visits=parseBatches(text);                 // a TRAILS visit log → the heat terrain
+  if(visits.length){setSource('file · '+name,visits);setStatus(`READ ${visits.length} VISITS FROM ${name}`);return;}
+  let d;try{d=readText(text,name);}catch(err){setStatus('COULD NOT READ: '+err.message,true);return;}
+  if(d.kind==='json'&&RAW&&(d.n<=2||d.keys.length<3)){
+    const url=findDataImage(RAW);
+    if(url){try{const im=await decodeImage(url);loadImage(im,name+' (embedded image)');return;}catch(_){}}
+  }
+  if(!d.n||!d.keys.length)d=readLines(text,name,d.n?`${d.n} records but no numbers in them — read as text lines`:'no records found — read as text lines');
+  REREAD=d.kind==='grid'?()=>{try{useData(readText(text,name),name,true);}catch(_){}}:null;
+  useData(d,name);
+}
+async function loadAnyFile(f){
+  setStatus(`PICKED ${f.name} · ${f.size<1048576?(f.size/1024).toFixed(1)+' KB':(f.size/1048576).toFixed(2)+' MB'} · READING…`);
+  const r=await readFile(f);REREAD=null;
+  if(r.img)loadImage(r.img,f.name);
+  else if(r.audio)useData(readAudio(r.audio,f.name),f.name);
+  else if(r.bytes)useData(readBytes(r.bytes,f.name,r.why),f.name);
+  else await loadTextAny(r.text,f.name);
+}
+// ── draw the shape ────────────────────────────────────────────────────────────
+function renderFileGL(M,eye,dpr){
+  if(V.render==='solid'&&bFS.n&&PROG_S){
+    gl.useProgram(PROG_S);gl.enableVertexAttribArray(2);
+    gl.bindBuffer(gl.ARRAY_BUFFER,bFS.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,40,12);gl.vertexAttribPointer(2,3,gl.FLOAT,false,40,28);
+    const L=lightDir();gl.uniformMatrix4fv(LOC_S.uM,false,M);gl.uniform3f(LOC_S.uEye,eye[0],eye[1],eye[2]);gl.uniform3f(LOC_S.uFade,0,0,0);
+    gl.uniform3f(LOC_S.uL,L[0],L[1],L[2]);gl.uniform2f(LOC_S.uLit,1-.78*V.light,.22*V.light);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
+    gl.drawArrays(gl.TRIANGLES,0,bFS.n);gl.disable(gl.POLYGON_OFFSET_FILL);gl.disableVertexAttribArray(2);
+  }
+  gl.useProgram(PROG);gl.uniformMatrix4fv(LOC.uM,false,M);gl.uniform3f(LOC.uEye,eye[0],eye[1],eye[2]);gl.uniform3f(LOC.uFade,0,0,0);
+  const solid=V.render==='solid'&&bFS.n>0;
+  if(solid)gl.depthMask(false);else gl.disable(gl.DEPTH_TEST);
+  if(V.render==='wire'||(!bFS.n&&V.render==='solid'))drawBuf(bFW,gl.LINES);
+  if(V.render==='points'||(!bFS.n&&!bFW.n))drawBuf(bFP,gl.POINTS,V.ps*dpr,1);
+  gl.disable(gl.DEPTH_TEST);gl.depthMask(true);
+  drawBuf(bFT,gl.LINES);drawBuf(bFH,gl.POINTS,(V.ps+5)*dpr,1);
+}
+function renderFile2D(ctx,W,Hh,P,rgb){
+  const A=[0,0,0],B2=[0,0,0],Cc=[0,0,0];
+  if(V.render==='solid'&&bFS.n&&bFS.data){
+    const d=bFS.data,nt=bFS.n/3,L=lightDir(),amb=1-.78*V.light,ord=[],dep=new Float32Array(nt);
+    const sx=new Float32Array(bFS.n),sy=new Float32Array(bFS.n),okv=new Uint8Array(bFS.n);
+    for(let v=0;v<bFS.n;v++){const o=v*10;if(P(d[o],d[o+1],d[o+2],A)){sx[v]=A[0];sy[v]=A[1];okv[v]=1;dep[(v/3)|0]+=A[2];}}
+    for(let t=0;t<nt;t++)if(okv[t*3]&&okv[t*3+1]&&okv[t*3+2])ord.push(t);
+    ord.sort((p,q)=>dep[q]-dep[p]);
+    for(const t of ord){const a=t*3,o=a*10;let nx=d[o+7],ny=d[o+8],nz=d[o+9];const nl=Math.hypot(nx,ny,nz)||1;
+      const df=Math.abs((nx*L[0]+ny*L[1]+nz*L[2])/nl),sh=amb+(1-amb)*df;
+      ctx.fillStyle=rgb(d[o+3]*sh,d[o+4]*sh,d[o+5]*sh);ctx.beginPath();ctx.moveTo(sx[a],sy[a]);ctx.lineTo(sx[a+1],sy[a+1]);ctx.lineTo(sx[a+2],sy[a+2]);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.6;ctx.stroke();}
+  }
+  const segs=(B,lw)=>{const d=B.data;if(!d||!B.n)return;ctx.lineWidth=lw;
+    for(let v=0;v+1<B.n;v+=2){const o=v*7;if(!P(d[o],d[o+1],d[o+2],A)||!P(d[o+7],d[o+8],d[o+9],B2))continue;
+      ctx.globalAlpha=clamp(d[o+6],0,1);ctx.strokeStyle=rgb(d[o+3],d[o+4],d[o+5]);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B2[0],B2[1]);ctx.stroke();}ctx.globalAlpha=1;};
+  const dots=(B,sz)=>{const d=B.data;if(!d||!B.n)return;for(let v=0;v<B.n;v++){const o=v*7;if(!P(d[o],d[o+1],d[o+2],Cc))continue;
+    ctx.fillStyle=rgb(d[o+3],d[o+4],d[o+5]);ctx.fillRect(Cc[0]-sz/2,Cc[1]-sz/2,sz,sz);}};
+  if(V.render==='wire'||(!bFS.n&&V.render==='solid'))segs(bFW,1);
+  if(V.render==='points'||(!bFS.n&&!bFW.n))dots(bFP,Math.max(1,V.ps*dprNow()*.8));
+  segs(bFT,Math.max(1,dprNow()*.75));dots(bFH,(V.ps+5)*dprNow());
+}
+// ── controls ─────────────────────────────────────────────────────────────────
+['axX','axY','axZ'].forEach((id,j)=>$(id).addEventListener('change',e=>{if(!D)return;PEN1.axes[j]=e.target.value?{k:e.target.value,neg:false,mul:1,own:false}:null;shapeChanged(true);}));
+$('scExact').addEventListener('click',()=>{if(!D)return;PEN1.scale='exact';shapeChanged(true);});
+$('scFit').addEventListener('click',()=>{if(!D)return;PEN1.scale='fit';shapeChanged(true);});
+$('walkSel').addEventListener('change',e=>{if(!D)return;computeOrder(e.target.value);F.i=0;rebuildTrace();syncFilePlay();setStatus('WALK ORDER · '+e.target.selectedOptions[0].textContent);});
+$('rootSel').addEventListener('change',e=>{if(!RAW)return;const d=readGenericJSON(RAW,NAME,ROOTS[+e.target.value]);d.roots=ROOTS;setData(d);});
+vRadio([['fcFile','file'],['fcHeight','height']],'fcol',()=>{if(MODE==='file')buildShape();});
+let imgT=null;const resample=()=>{clearTimeout(imgT);imgT=setTimeout(()=>{if(REREAD)REREAD();},120);};
+vRange('vImgGrid','imgGrid',null,resample);
+vRange('vImgDepth','imgDepth',v=>v.toFixed(1),resample);
+vRadio([['isLum','lum'],['isEdge','edge'],['isSat','sat'],['isAlpha','alpha']],'imgSrc',resample);
+vToggle('isInv','imgInv',resample);
+vRange('vImgSmooth','imgSmooth',null,resample);
+vRange('vImgGamma','imgGamma',v=>v.toFixed(2),resample);
+vRange('vAnimSp','animSpeed',v=>v.toFixed(2)+'×');
+vRange('vDur','dur',v=>v+' s');
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  GALLERY + SNAPSHOT (TRI-VECTOR)
@@ -1113,7 +2322,7 @@ function resize(){
 function loop(){
   const now=performance.now(),dt=Math.min(.05,(now-lastLoop)/1000);lastLoop=now;
   if(innerWidth!==lastW||innerHeight!==lastH)resize();          // some iOS viewers resize without telling anyone
-  stepPlay(dt*1000);stepGlide();stepWalk(dt);
+  stepPlay(dt*1000);stepTrace(dt*1000);stepAnim(now);stepGlide();stepWalk(dt);
   if(now-lastDraw>1000)dirty=true;
   if(gl&&!PROG&&!gl.isContextLost()&&now-lastDraw>1000)initGL();
   if(dirty){lastDraw=now;const t0=performance.now();render();dirty=false;const d=performance.now()-t0;fE=fE?fE*.9+d*.1:d;
