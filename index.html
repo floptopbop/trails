@@ -16,7 +16,7 @@
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--ink);
   color:var(--bone);font:11px/1.4 var(--mono);-webkit-text-size-adjust:100%}
-#view{position:fixed;top:0;left:0;right:0;bottom:0;display:block;touch-action:none}
+#view{position:fixed;top:0;left:0;width:100%;height:100%;display:block;touch-action:none}
 
 /* HUD sliver */
 #hud{position:fixed;top:env(safe-area-inset-top,0);left:0;right:0;padding:4px 10px;
@@ -92,6 +92,7 @@ input[type=file]{display:none}
   <button class="sb" id="bRestart" title="Back to start">⟲</button>
   <input type="range" id="scrub" min="0" max="1000" value="1000">
   <span id="tcode">--:--</span>
+  <button class="sb" id="bFit" title="Re-centre and fit the terrain">FIT</button>
   <button class="sb" id="bView" title="Top / 3D view">TOP</button>
   <button class="sb" id="bSnap" title="Snapshot">SNAP</button>
 </div>
@@ -171,7 +172,7 @@ input[type=file]{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 "use strict";
-const BUILD = "TRAILS·2";
+const BUILD = "TRAILS·4";
 const $ = id => document.getElementById(id);
 window.addEventListener("error", e => { $("err").textContent = "ERR: " + (e.message || e) + " @" + (e.lineno || ""); });
 
@@ -259,12 +260,14 @@ function syncOrbitFromCamera() {
   cam.phi = Math.acos(Math.max(-1, Math.min(1, off.y / cam.r)));
   cam.theta = Math.atan2(off.x, off.z);
 }
+let fitR = 19;
+function clampR(r) { return Math.max(fitR * 0.3, Math.min(fitR * 4, r)); }
 function resetCamera(top) {
   cam.vx = cam.vy = 0;
   cam.target.set(0, 0, 0);
   const half = Math.tan(camera.fov * Math.PI / 360);        // fit the screen-shaped terrain in view
   const fit = Math.max(WORLD_H / 2, worldW() / 2 / camera.aspect) / half;
-  cam.r = fit * (top ? 1.18 : 1.3) + 1.5;
+  cam.r = fit * (top ? 1.18 : 1.3) + 1.5; fitR = cam.r;
   cam.theta = 0; cam.phi = top ? PHI_MIN : 0.95;
   const m = cam.mode; cam.mode = "orbit"; placeCamera(); cam.mode = m;
   if (m === "track") syncTrackFromCamera();
@@ -290,7 +293,12 @@ function pan(dx, dy) {
   placeCamera();
 }
 const ptrs = new Map(); let pinch0 = 0, mid0 = null;
+let lastTap = 0;
 canvas.addEventListener("pointerdown", e => {
+  const t = performance.now();
+  if (ptrs.size === 0 && t - lastTap < 300) { lastTap = 0; resetCamera(S.topView); return; }   // double-tap → fit
+  lastTap = t;
+  cam.touched = true;
   canvas.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   cam.vx = cam.vy = 0; cam.accX = cam.accY = 0; cam.dist = 0;  // a touch always stops any glide
@@ -309,7 +317,7 @@ canvas.addEventListener("pointermove", e => {
   else if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    if (pinch0 > 0 && d > 0) cam.r = Math.max(2, Math.min(80, cam.r * pinch0 / d));
+    if (pinch0 > 0 && d > 0) cam.r = clampR(cam.r * pinch0 / d);
     pan(m.x - mid0.x, m.y - mid0.y);
     pinch0 = d; mid0 = m;
   }
@@ -323,7 +331,7 @@ function ptrEnd(e) {
   }
 }
 canvas.addEventListener("pointerup", ptrEnd); canvas.addEventListener("pointercancel", ptrEnd);
-canvas.addEventListener("wheel", e => { e.preventDefault(); cam.r = Math.max(2, Math.min(80, cam.r * Math.exp(e.deltaY * 0.001))); placeCamera(); }, { passive: false });
+canvas.addEventListener("wheel", e => { e.preventDefault(); cam.r = clampR(cam.r * Math.exp(e.deltaY * 0.001)); placeCamera(); }, { passive: false });
 /* called once per animation frame */
 function stepCamera(dt) {
   const f = dt / 16.667;
@@ -393,6 +401,7 @@ function parseBatches(text) {
 function setSource(label, sessions) {
   S.src = label; S.sessions = sessions;
   buildToolList(); applyFilters();
+  if (!cam.touched) resetCamera(S.topView);
 }
 
 /* demo: three made-up tools with UI zones that look like NC's layouts */
@@ -741,7 +750,7 @@ function deckH() {
   const inner = px ? px - (parseFloat(getComputedStyle(deck).paddingBottom) || 0) : 0;
   document.documentElement.style.setProperty("--deckH", inner + "px");
   // keep the terrain centred in the part of the screen the deck doesn't cover
-  const w = window.innerWidth, h = window.innerHeight;
+  const [w, h] = viewSize();
   if (px) camera.setViewOffset(w, h, 0, Math.round(px / 2), w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); S.dirty = true;
 }
@@ -774,6 +783,7 @@ $("fTool").onchange = () => applyFilters(false);
 $("fRange").onchange = () => applyFilters(false);
 $("fDev").onchange = () => applyFilters(false);
 $("fSess").onchange = () => applyFilters(true);
+$("bFit").onclick = () => resetCamera(S.topView);
 $("bView").onclick = () => { S.topView = !S.topView; $("bView").textContent = S.topView ? "3D" : "TOP"; resetCamera(S.topView); };
 $("bDemo").onclick = () => setSource("demo · made-up visits", parseBatches(demoData()));
 $("bReload").onclick = async () => { $("srcNote").textContent = "Loading live data…"; if (!(await loadLive())) $("srcNote").innerHTML = "No live data reachable here (open it from your GitHub Pages site). Try <b>DEMO DATA</b> or <b>LOAD FILE</b>."; };
@@ -796,16 +806,23 @@ $("bSnap").onclick = () => {
 $("snap").onclick = () => { $("snap").style.display = "none"; };
 
 /* ───────────── resize + loop ───────────── */
+/* measure the canvas itself; some iOS viewers resize the page without a resize event */
+function viewSize() { return [canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight]; }
+let lastW = 0, lastH = 0;
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const [w, h] = viewSize(); if (!w || !h) return;
+  lastW = w; lastH = h;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  deckH(); S.dirty = true;
+  deckH();
+  if (!cam.touched) resetCamera(S.topView);        // keep it fitted until you take over
+  S.dirty = true;
 }
 window.addEventListener("resize", resize);
 if (window.ResizeObserver) new ResizeObserver(deckH).observe(deck);
 let lastLoop = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
+  { const [w, h] = viewSize(); if (w !== lastW || h !== lastH) resize(); }
   stepCamera(Math.min(50, now - lastLoop)); lastLoop = now;
   if (S.playing) {
     const dt = Math.min(100, now - S.lastFrame); S.lastFrame = now;
